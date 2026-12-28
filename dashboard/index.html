@@ -35,6 +35,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;borde
 <div class="card"><h2>📐 使用提示</h2><p>麥克風放耳位、朝天花板用 90° 校正檔；量測音量約 75 dB SPL；左右聲道分開量；改擺位前後在同一位置重測。</p></div>
 </section>
 <section>
+<div class="card"><h2>🤖 AI 自動校準精靈</h2>
+<p>參考聲學覺醒 Acoustic Wake 的 AI 音響校準概念：一鍵引導量測、自動分析評分、產生 PEQ 與擺位建議。</p>
+<label>系統類型</label><select id="aiSys"><option value="2.0">2.0 兩聲道</option><option value="2.1" selected>2.1 兩聲道＋超低音</option><option value="5.1">5.1 環繞</option><option value="hp">耳機</option></select>
+<label>量測位置數</label><select id="aiPos"><option>1</option><option selected>3</option><option>5</option></select>
+<label>房間長×寬×高 m（擺位建議用）</label><input id="aiRoom" value="5×4×2.8">
+<button id="aiRun">✨ 一鍵 AI 校準</button>
+<div id="aiSteps"></div>
+<div class="grid" id="aiScore"></div>
+<canvas id="aiChart" class="small"></canvas>
+<div id="aiAdvice"></div>
+<button class="alt" id="aiReport">⬇ 匯出校準報告 HTML</button>
+<button class="ghost" id="aiJson">⬇ 匯出報告 JSON</button>
+<button class="ghost" id="aiWiim">⬇ PEQ（WiiM 格式）</button>
+<button class="ghost" id="aiApo">⬇ PEQ（Equalizer APO 格式）</button></div>
 <div class="card"><h2>📈 頻率響應</h2><canvas id="fr"></canvas></div>
 <div class="card"><h2>⏱️ 殘響 RT60 / EDT</h2><div class="grid" id="rt"></div></div>
 <div class="card"><h2>🌊 瀑布圖 Waterfall</h2><canvas id="wf" class="small"></canvas></div>
@@ -251,6 +265,80 @@ x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--acc")
 for(let f=20;f<20000;f*=1.122){const bin=Math.round(f/ctx.sampleRate*an.fftSize),v=data[bin];const px=44+Math.log10(f/20)/3*(W-60);
 const h=Math.max(0,(v+100)/80)*(H-40);x.fillRect(px,H-24-h,Math.max(2,(W-60)/60),h)}
 x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted");x.font="11px sans-serif";x.fillText("20Hz",40,H-6);x.fillText("20kHz",W-60,H-6)})()};
+
+
+// ---- AI 自動校準精靈 ----
+let aiResult=null;
+function aiScoreCalc(pts,rt,ir,sr){
+ const dev=(lo,hi)=>{const a=pts.filter(p=>p[0]>=lo&&p[0]<=hi);return Math.sqrt(a.reduce((s,p)=>s+p[1]*p[1],0)/Math.max(1,a.length))};
+ const lowDev=dev(30,300),midDev=dev(300,8000);
+ const rtAvg=rt.filter(r=>r.fc>=250&&r.fc<=4000).reduce((s,r)=>s+r.rt60,0)/5;
+ const e=t=>{let v=0;for(let i=0;i<Math.min(ir.length,sr*t);i++)v+=ir[i]*ir[i];return v};
+ const c50=10*Math.log10(e(0.05)/Math.max(e(1.5)-e(0.05),1e-18));
+ const peaks=result.eq.length;
+ const sLow=Math.max(0,100-lowDev*12),sMid=Math.max(0,100-midDev*15);
+ const sRt=Math.max(0,100-Math.abs(rtAvg-0.4)*160);
+ const sCl=Math.max(0,Math.min(100,(c50+5)*10));
+ const sPeak=Math.max(0,100-peaks*14);
+ const total=Math.round(sLow*0.3+sMid*0.2+sRt*0.2+sCl*0.15+sPeak*0.15);
+ return{total,lowDev,midDev,rtAvg,c50,peaks,parts:{低頻平坦:Math.round(sLow),中高頻平坦:Math.round(sMid),殘響:Math.round(sRt),清晰度:Math.round(sCl),駐波峰:Math.round(sPeak)}}}
+function aiCorrected(pts,eq){return pts.map(([f,db])=>{let c=db;for(const e of eq){const bw=Math.log2(f/e.f)*e.q;c+=e.gain*Math.exp(-bw*bw*1.4)}return[f,c]})}
+function aiDraw(before,after){const c=$("aiChart"),dpr=devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;
+ const x=c.getContext("2d");x.scale(dpr,dpr);const W=c.clientWidth,H=c.clientHeight,L=44,R=10,T=16,B=26,cs=getComputedStyle(document.documentElement);
+ const fx=f=>L+Math.log10(f/20)/3*(W-L-R),fy=db=>T+(15-db)/40*(H-T-B);
+ x.strokeStyle=cs.getPropertyValue("--line");x.fillStyle=cs.getPropertyValue("--muted");x.font="11px sans-serif";
+ for(const f of[20,100,1000,10000,20000]){x.beginPath();x.moveTo(fx(f),T);x.lineTo(fx(f),H-B);x.stroke();x.fillText(f>=1000?f/1000+"k":f,fx(f)-8,H-8)}
+ const line=(pts,col)=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();let st=false;for(const[f,db]of pts){if(f<20||f>20000)continue;const px=fx(f),py=fy(Math.max(-25,Math.min(15,db)));st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke()};
+ line(before,"#e8590c");line(after,cs.getPropertyValue("--acc2"));
+ x.fillStyle="#e8590c";x.fillText("校準前",L,12);x.fillStyle=cs.getPropertyValue("--acc2");x.fillText("PEQ 後預測",L+60,12)}
+function aiAdviceGen(sys,score,eq){
+ const a=[];
+ for(const e of eq)a.push(`🎛️ ${e.f}Hz 有駐波峰，PEQ 衰減 ${e.gain}dB（Q ${e.q}）：房間尺寸造成的低頻共振，EQ 壓峰比補谷安全，不吃擴大機功率。`);
+ if(score.rtAvg>0.6)a.push(`⏱️ RT60 平均 ${score.rtAvg.toFixed(2)} 秒偏長：加地毯、窗簾、書櫃或吸音板，先處理第一反射點，聲音會更清楚。`);
+ else if(score.rtAvg<0.25)a.push(`⏱️ RT60 ${score.rtAvg.toFixed(2)} 秒偏短：房間太吸音，聲音容易乾，減少吸音材料或加擴散。`);
+ else a.push(`⏱️ RT60 ${score.rtAvg.toFixed(2)} 秒在理想範圍（0.3–0.5 秒），不用大改房間。`);
+ if(score.c50<0)a.push(`🗣️ 清晰度 C50 ${score.c50.toFixed(1)}dB 偏低：喇叭離牆遠一點、Toe-in 朝耳位、減少桌面反射。`);
+ if(sys==="2.1")a.push("🔊 2.1 分頻建議 80Hz 起試：超低音沿牆找位置（sub crawl），相位 0/180 選低頻銜接最平的那個，分頻點附近凹陷先調相位再調 EQ。");
+ if(sys==="5.1")a.push("🎬 5.1：各聲道音量先用 SPL 計校到等響（75dB），超低音分頻 80Hz，環繞延遲依距離設定，EQ 只修低頻峰。");
+ if(sys==="2.0")a.push("🔈 2.0：喇叭離後牆 30cm 以上、左右對稱、耳位在等邊三角形頂點；低頻不足先靠牆擺位再考慮超低音。");
+ if(sys==="hp")a.push("🎧 耳機：房間因素不存在，PEQ 只修耳機本身頻響峰，增益保守 ±4dB 內，戴法位置影響高頻。");
+ if(!eq.length)a.push("✅ 未偵測到明顯駐波峰，低頻表現不錯，PEQ 可不套用或只微調。");
+ return a}
+$("aiRun").onclick=async()=>{
+ const sys=$("aiSys").value,pos=+$("aiPos").value,steps=$("aiSteps");
+ const step=t=>steps.innerHTML+=`<p>${t}</p>`;steps.innerHTML="";
+ step(`① 系統 ${sys}，量測位置 ${pos} 個${pos>1?"（多位置取平均概念，模擬以單點示範；實機請逐位置量測後平均）":""}`);
+ try{
+  if($("mode").value==="sim"){step("② 模擬掃頻量測中…");render(simIR(48000),48000,"AI 校準模擬量測")}
+  else{step("② 實機掃頻中，請保持安靜…");const{ir,sr}=await realMeasure();render(ir,sr,"AI 校準實機量測")}
+ }catch(e){step("❌ 量測失敗："+e.message);return}
+ step("③ 自動分析：駐波峰、RT60、清晰度評分…");
+ const score=aiScoreCalc(result.pts,result.rt,lastIR,lastSR);
+ const after=aiCorrected(result.pts,result.eq);
+ const advice=aiAdviceGen(sys,score,result.eq);
+ aiResult={sys,pos,score,eq:result.eq,advice,before:result.pts,after,room:$("aiRoom").value,time:new Date().toISOString()};
+ $("aiScore").innerHTML=`<div class="stat"><span>綜合評分</span><b>${score.total} / 100</b>${score.total>=80?"優秀":score.total>=60?"良好":score.total>=40?"待改善":"需處理"}</div>`+
+  Object.entries(score.parts).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
+ aiDraw(result.pts,after);
+ $("aiAdvice").innerHTML="<h3>💡 校準建議</h3>"+advice.map(t=>`<p>${t}</p>`).join("");
+ step("④ PEQ 與建議已產生，可匯出報告與參數。套用後請重測驗證。")};
+function aiNeed(){if(!aiResult){alert("先跑 AI 校準");return true}return false}
+$("aiWiim").onclick=()=>{if(aiNeed())return;download("peq-wiim.txt",
+ "WiiM PEQ（WiiM Home App → EQ → 參數均衡器，逐組輸入）\n"+
+ aiResult.eq.map((e,i)=>`第${i+1}組：類型 Peaking，頻率 ${e.f} Hz，增益 ${e.gain} dB，Q ${e.q}`).join("\n"))};
+$("aiApo").onclick=()=>{if(aiNeed())return;download("peq-equalizerapo.txt",
+ aiResult.eq.map(e=>`Filter: ON PK Fc ${e.f} Hz Gain ${e.gain} dB Q ${e.q}`).join("\n"))};
+$("aiJson").onclick=()=>{if(aiNeed())return;download("ai-calibration-report.json",JSON.stringify(aiResult,null,2))};
+$("aiReport").onclick=()=>{if(aiNeed())return;const r=aiResult;
+ download("ai-calibration-report.html",`<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>AI 音響校準報告</title>
+ <body style="font-family:sans-serif;max-width:800px;margin:auto;padding:20px"><h1>🤖 AI 音響校準報告</h1>
+ <p>時間 ${r.time}｜系統 ${r.sys}｜量測位置 ${r.pos}｜房間 ${r.room} m</p>
+ <h2>綜合評分 ${r.score.total} / 100</h2><ul>${Object.entries(r.score.parts).map(([k,v])=>`<li>${k}：${v}</li>`).join("")}</ul>
+ <p>低頻偏差 RMS ${r.score.lowDev.toFixed(1)}dB｜中高頻 ${r.score.midDev.toFixed(1)}dB｜RT60 ${r.score.rtAvg.toFixed(2)}s｜C50 ${r.score.c50.toFixed(1)}dB｜駐波峰 ${r.score.peaks} 個</p>
+ <h2>PEQ 參數</h2><table border="1" cellspacing="0" cellpadding="6"><tr><th>頻率 Hz</th><th>Q</th><th>增益 dB</th></tr>
+ ${r.eq.map(e=>`<tr><td>${e.f}</td><td>${e.q}</td><td>${e.gain}</td></tr>`).join("")}</table>
+ <h2>建議</h2>${r.advice.map(t=>`<p>${t}</p>`).join("")}
+ <p>評分邏輯見 repo README；PEQ 後曲線為預測，套用後請重測。</p></body></html>`)};
 
 // 預設模擬示範
 render(simIR(48000),48000,"模擬模式示範中。切換實機模式並允許麥克風即可量測。");
