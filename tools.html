@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工具箱｜房間聲學量測系統</title>
+<title>工具箱｜REW 台灣版</title>
 <link rel="stylesheet" href="assets/style.css"></head><body>
-<nav><span class="brand">🎙️ 房間聲學量測</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="on">🧰 工具箱</a><a href="guide.html" class="">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
+<nav><span class="brand">REW 台灣版</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="on">🧰 工具箱</a><a href="guide.html" class="">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
 <div class="wrap"><div class="card"><h2>🎛️ 訊號產生器</h2><label>類型</label><select id="genType"><option value="sine">正弦</option><option value="pink">粉紅噪音</option><option value="white">白噪音</option><option value="square">方波</option><option value="sweep">掃頻</option></select>
 <label>頻率 Hz</label><input id="genFreq" type="number" value="1000"><label>電平 dBFS</label><input id="genDb" type="number" value="-20">
 <button id="genPlay">▶ 播放</button><button class="ghost" id="genStop">⏹ 停止</button></div><div class="card"><h2>📡 RTA 即時頻譜 / SPL 計</h2><button id="rtaBtn">▶ 開啟麥克風 RTA + SPL</button><canvas id="rta" class="small"></canvas>

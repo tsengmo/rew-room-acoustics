@@ -444,3 +444,12 @@ $("noiseOut").innerHTML=`<p>噪音 Leq <b>${(10*Math.log10(sum/n)).toFixed(1)} d
 
 // 開頁等待真實量測，不顯示假數據
 document.querySelectorAll("canvas").forEach(c=>{const x=c.getContext("2d");x.fillStyle=getComputedStyle(document.body).getPropertyValue("--mut")||"#888";x.font="16px sans-serif";x.textAlign="center";x.fillText("等待量測",c.width/2,c.height/2)});
+// ---- 黑金介面：工具集彈窗＋需要幫助浮動鈕 ----
+(function(){const base=location.pathname.includes("/dashboard/")?"../":"";
+const tools=[["〰️","混響時間","dashboard/index.html"],["📊","即時頻譜","tools.html"],["∞","相位測量","dashboard/index.html"],["⏱️","延時測量","delay.html"],["🧮","聲學計算","calc.html"],["🎵","音高測量","tools.html"],["🔊","低音調試","sub.html"],["📈","訊號生成","tools.html"],["🎚️","專業解析","dashboard/index.html"],["📡","聲學通訊","guide.html"],["🎼","線上合奏","tools.html"],["📖","聲學文件","guide.html"]];
+const m=document.createElement("div");m.id="toolsModal";
+m.innerHTML=`<div class="toolsBox"><h2>聲學工具集</h2><div class="toolsGrid">${tools.map(t=>`<a href="${base}${t[2]}"><span class="ico">${t[0]}</span><span>${t[1]}</span></a>`).join("")}</div><a class="deskBtn" href="https://github.com/tsengmo/rew-room-acoustics/releases/latest"><span>🖥️ 桌面版下載 APK / EXE</span><span>電腦專用</span></a><button class="closeTools" onclick="document.getElementById('toolsModal').classList.remove('open')">關閉</button></div>`;
+document.body.appendChild(m);
+m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});
+const h=document.createElement("button");h.id="helpBtn";h.textContent="? 需要幫助";
+h.onclick=()=>location.href=base+"guide.html";document.body.appendChild(h)})();

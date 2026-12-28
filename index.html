@@ -1,43 +1,22 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>主頁｜房間聲學量測系統</title>
-<link rel="stylesheet" href="assets/style.css">
-<style>
-.big2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:900px;margin:20px auto}
-.big{display:block;padding:44px 20px;text-align:center;border-radius:18px;text-decoration:none;color:inherit;border:2px solid var(--line,#ccc)}
-.big .ico{font-size:56px}.big h2{font-size:30px;margin:10px 0 6px}.big p{opacity:.75;margin:0}
-.ai{display:block;max-width:900px;margin:0 auto 20px;padding:26px;text-align:center;border-radius:18px;text-decoration:none;color:inherit;border:2px solid #7c5cff;background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(0,180,255,.10))}
-.ai h2{font-size:26px;margin:4px 0}
-details.tools{max-width:900px;margin:0 auto 24px;border:1px solid var(--line,#ccc);border-radius:14px;padding:6px 18px}
-details.tools summary{cursor:pointer;font-size:20px;font-weight:700;padding:14px 0;list-style:none}
-details.tools summary::after{content:" ▸"}details.tools[open] summary::after{content:" ▾"}
-@media(max-width:640px){.big2{grid-template-columns:1fr}.big{padding:30px 16px}}
-</style></head><body>
-<nav><span class="brand">🎙️ 房間聲學量測</span><a href="index.html" class="on">🏠 主頁</a><a href="calibrate.html">🤖 AI 自動校準</a><a href="dashboard/index.html">🎙️ 量測</a><a href="player.html">🔊 播放端</a><a href="receiver.html">📱 接收端</a><a href="guide.html">📖 使用指南</a></nav>
-<div class="hero"><h1>🎙️ 房間聲學量測系統</h1>
+<title>REW 台灣版｜AI 音響校準</title>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><span class="brand">REW 台灣版</span><a href="index.html" class="on">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="player.html">播放端</a><a href="receiver.html">接收端</a><a href="guide.html">使用指南</a></nav>
+<div class="hero">
+<div class="en">ACOUSTIC<br>TAIWAN</div>
+<div class="zh">聲學量測</div>
+<p class="sub">Precision Intelligence Calibration Suite</p>
 <p>台灣版 REW 概念：雙裝置掃頻量測＋AI 自動校準。量完自動算修正、給 PEQ 參數直接套 WiiM / Equalizer APO / DSP。支援 UMIK-1 / UMIK-2 校正檔，真實量測預設，未量測不顯示假數據。</p>
-<p><a href="https://github.com/tsengmo/rew-room-acoustics/releases/latest"><button style="width:auto">⬇ 下載 APK / EXE</button></a>
-<a href="guide.html"><button class="ghost" style="width:auto">📖 使用指南</button></a></p></div>
-
-<div class="big2">
-<a class="big" href="player.html"><div class="ico">🔊</div><h2>播放端</h2><p>這台接音響，發送測試掃頻訊號<br>（EQ 全平、關閉音效美化）</p></a>
-<a class="big" href="receiver.html"><div class="ico">📱</div><h2>接收端</h2><p>聆聽位錄音量測，取得報告與校準參數<br>（麥克風朝音響、保持安靜）</p></a>
 </div>
 
-<a class="ai" href="calibrate.html"><h2>🤖 AI 自動校準</h2><p>單裝置一鍵：量測 → 評分 → PEQ／擺位／分頻建議 → 前後曲線對比 → 重測驗證，像 Dirac 自動調教給參數</p></a>
+<a class="entry" href="player.html"><h2>播放端</h2><p>監聽喇叭 / HiFi 音響 / 車載音響等</p><p class="en2">Audio Master Source</p></a>
+<a class="entry" href="receiver.html"><h2>接收端</h2><p>iPhone / Android 裝置 / 量測麥克風</p><p class="en2">Spectrum Analysis Node</p></a>
+<a class="entry slim" href="calibrate.html"><h2>AI 自動校準</h2><p class="en2">One Tap Calibration</p></a>
+<a class="entry slim" href="guide.html"><h2>使用指南</h2><p class="en2">Operation Protocol</p></a>
+<a class="entry slim" href="#" onclick="document.getElementById('toolsModal').classList.add('open');return false"><h2>更多聲學工具</h2><p class="en2">Free Utilities</p></a>
 
-<details class="tools"><summary>🧰 更多聲學工具</summary>
-<div class="cards">
-<a href="dashboard/index.html"><div class="card"><h2>🎙️ 量測主頁</h2><p>掃頻、頻率響應、RT60、瀑布圖、相位/群延遲</p></div></a>
-<a href="calc.html"><div class="card"><h2>🏠 房間模態</h2><p>駐波模式、Schroeder 頻率、診斷卡與裝修建議</p></div></a>
-<a href="delay.html"><div class="card"><h2>⏱️ 延時</h2><p>左右距離換算延時、聲場定位測試</p></div></a>
-<a href="sub.html"><div class="card"><h2>🔊 超低音</h2><p>定頻/掃頻/相位/分頻、聽感記錄</p></div></a>
-<a href="tools.html"><div class="card"><h2>🧰 工具箱</h2><p>訊號產生器、RTA/SPL、音調儀、分頻/Sabine 計算</p></div></a>
-<a href="guide.html"><div class="card"><h2>📖 使用指南</h2><p>UMIK 設定、雙裝置流程、注意事項</p></div></a>
-<a href="deploy.html"><div class="card"><h2>🛠️ 部署指南</h2><p>HiFi／車載／DSP／桌面分場景套用參數</p></div></a>
-</div></details>
-
-<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<footer>REW 台灣版 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
 <script src="assets/app.js"></script>
 </body></html>
