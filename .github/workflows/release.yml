@@ -1,0 +1,64 @@
+name: Build APK and EXE
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag'
+        default: 'v1.0.0'
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install
+      - run: npx electron-builder --win portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: dist/rew-room-acoustics-win-x64.exe
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '17' }
+      - name: Capacitor build
+        run: |
+          mkdir -p www && cp dashboard/index.html www/index.html
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "REW Room Acoustics" tw.tsengmo.rewroomacoustics --web-dir=www
+          npx cap add android
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../rew-room-acoustics-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: rew-room-acoustics-android.apk
+  release:
+    needs: [exe, apk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Collect and checksum
+        run: |
+          mkdir -p out
+          cp artifacts/exe/rew-room-acoustics-win-x64.exe out/
+          cp artifacts/apk/rew-room-acoustics-android.apk out/
+          cd out && sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          files: out/*
+          generate_release_notes: true
