@@ -12,6 +12,28 @@
 <p><b>雙裝置：</b>接收端先按錄音，播放端再播掃頻；藍牙有延遲只適合相對比較，有線優先。</p>
 <p><b>AI 校準：</b>選系統類型一鍵跑完，PEQ 參數套 WiiM / Equalizer APO / DSP，套完重測驗證。</p>
 <p><b>注意：</b>關閉 EQ 與音效美化、環境安靜、麥克風勿遮擋；手機麥低頻與絕對聲壓不可靠，精確量測用 UMIK。</p></div></div>
+<div class="wrap"><div class="card"><h2>🖼️ 圖文步驟：雙裝置量測</h2>
+<svg viewBox="0 0 720 200" style="width:100%;height:auto" role="img" aria-label="雙裝置量測示意圖">
+<rect x="10" y="60" width="120" height="80" rx="12" fill="none" stroke="#d4af37"/><text x="70" y="95" fill="#d4af37" text-anchor="middle">播放端</text><text x="70" y="118" fill="#9a8c68" text-anchor="middle" font-size="12">接音響 EQ歸零</text>
+<path d="M140 80 Q 260 30 380 80" fill="none" stroke="#d4af37" stroke-dasharray="5 4"/><path d="M140 120 Q 260 170 380 120" fill="none" stroke="#d4af37" stroke-dasharray="5 4"/>
+<text x="260" y="45" fill="#e8e0c8" text-anchor="middle" font-size="13">1kHz觸發 → 掃頻20Hz–20kHz → 1kHz觸發</text>
+<rect x="390" y="60" width="120" height="80" rx="12" fill="none" stroke="#d4af37"/><text x="450" y="95" fill="#d4af37" text-anchor="middle">接收端</text><text x="450" y="118" fill="#9a8c68" text-anchor="middle" font-size="12">耳位 麥朝天花板</text>
+<path d="M520 100 L580 100" stroke="#d4af37"/><path d="M572 92 L584 100 L572 108" fill="none" stroke="#d4af37"/>
+<rect x="590" y="60" width="120" height="80" rx="12" fill="none" stroke="#d4af37"/><text x="650" y="95" fill="#d4af37" text-anchor="middle">AI 報告</text><text x="650" y="118" fill="#9a8c68" text-anchor="middle" font-size="12">評分 PEQ 參數</text>
+</svg>
+<p><b>步驟 1</b> 接收端先按「開始錄音量測」，放耳位、麥克風朝天花板、移除手機殼、電量 &gt;20%、關藍牙。</p>
+<p><b>步驟 2</b> 播放端接音響（有線優先），EQ 與音效美化全部歸零，音量適中不削波，按「播放雙觸發掃頻」。</p>
+<p><b>步驟 3</b> 聽到頭尾 1kHz 觸發音，系統自動互相關定位、算時鐘漂移 ppm 並重採樣補償；漂移 &gt;500ppm 會拒絕量測。</p>
+<p><b>步驟 4</b> 看評分與 PEQ 參數，套 WiiM / Equalizer APO / DSP（波節谷補償上限 +3dB），套完同位置重測驗證。</p>
+<svg viewBox="0 0 720 170" style="width:100%;height:auto" role="img" aria-label="聆聽位擺位示意圖">
+<rect x="60" y="20" width="600" height="130" fill="none" stroke="#9a8c68"/>
+<rect x="110" y="45" width="34" height="50" fill="none" stroke="#d4af37"/><text x="127" y="115" fill="#9a8c68" text-anchor="middle" font-size="12">左喇叭</text>
+<rect x="576" y="45" width="34" height="50" fill="none" stroke="#d4af37"/><text x="593" y="115" fill="#9a8c68" text-anchor="middle" font-size="12">右喇叭</text>
+<circle cx="360" cy="120" r="14" fill="none" stroke="#e8e0c8"/><text x="360" y="145" fill="#e8e0c8" text-anchor="middle" font-size="12">聆聽位（房間長度38%）</text>
+<path d="M144 70 L346 112 M576 70 L374 112" stroke="#d4af37" stroke-dasharray="4 4"/>
+<text x="360" y="40" fill="#9a8c68" text-anchor="middle" font-size="12">等邊三角形 · 喇叭離後牆30cm+ · 左右對稱</text></svg>
+<p><b>常見失敗：</b>觸發音沒偵測到（音量太低/接收端太晚按）、漂移過大（藍牙播放）、SNR 太低（環境吵）。換有線、安靜環境、音量提高再測。</p>
+</div></div>
 <footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
-<script src="assets/app.js"></script>
+<script src="assets/app.js"></script><script src="assets/pro.js"></script>
 </body></html>

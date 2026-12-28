@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聲學通訊｜REW 台灣版</title>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><span class="brand">REW 台灣版</span><a href="index.html">🏠 主頁</a><a href="calibrate.html">🤖 AI 自動校準</a><a href="dashboard/index.html">🎙️ 量測</a><a href="player.html">🔊 播放端</a><a href="receiver.html">📱 接收端</a><a href="lab.html">🧪 專業解析</a><a href="acom.html" class="on">📡 聲學通訊</a><a href="guide.html">📖 使用指南</a></nav>
+<div class="wrap">
+<div class="card"><h2>📡 聲學通訊（文字音頻編碼）</h2>
+<p>多頻 FSK 純音頻信道：一台喇叭發送、另一台麥克風接收解碼。SYNC 1200Hz、START 1500Hz、資料 2000–5000Hz（步進 200Hz，16 進位）、END 5500Hz，每符號 40ms。安靜環境、距離 1–3m 效果較好。</p>
+<label>要傳送的文字（UTF-8，中英文皆可）</label><input id="acomText" value="你好 REW 台灣版">
+<button id="acomSend">🔊 音頻發送</button>
+<button class="alt" id="acomWav">⬇ 匯出 WAV</button>
+<div id="acomSendStatus"></div></div>
+<div class="card"><h2>🎙️ 接收解碼</h2>
+<button id="acomRecv">⏺ 開始聆聽解碼</button>
+<button class="ghost" id="acomStop">⏹ 停止</button>
+<div id="acomOut">尚未接收。按開始後，讓另一台裝置播放音頻訊息。</div></div>
+</div>
+<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<script src="assets/app.js"></script><script src="assets/pro.js"></script>
+<script>
+"use strict";
+const SYNC=1200,START=1500,END=5500,dataFreq=n=>2000+n*200,SYM=0.04,GAPC=0.06;
+function acomEncode(text,sr){const bytes=new TextEncoder().encode(text),seq=[SYNC,SYNC];
+for(const b of bytes){seq.push(START,dataFreq(b>>4),dataFreq(b&15),END)}
+const total=Math.ceil(sr*(seq.length*(SYM+0.01)+bytes.length*GAPC+0.2));
+const x=new Float32Array(total);let pos=0,bi=0;
+seq.forEach((f,i)=>{const n=Math.floor(sr*SYM);
+for(let j=0;j<n;j++){const fade=Math.min(1,j/(sr*0.005),(n-j)/(sr*0.005));
+x[pos+j]=0.3*fade*Math.sin(2*Math.PI*f*j/sr)}
+pos+=n+Math.floor(sr*0.01);
+if(f===END)pos+=Math.floor(sr*GAPC)});
+return x.slice(0,pos)}
+document.getElementById("acomSend").onclick=()=>{
+const t=document.getElementById("acomText").value;if(!t)return;
+playBuf(acomEncode(t,48000));
+document.getElementById("acomSendStatus").textContent=`發送中：${new TextEncoder().encode(t).length} bytes，約 ${(acomEncode(t,48000).length/48000).toFixed(1)} 秒。接收端請先按聆聽。`};
+document.getElementById("acomWav").onclick=()=>{
+dlBlob("聲學通訊訊息.wav",wavBlob(acomEncode(document.getElementById("acomText").value,48000),48000))};
+let acomStream=null,acomTimer=null;
+document.getElementById("acomStop").onclick=()=>{clearInterval(acomTimer);
+if(acomStream)acomStream.getTracks().forEach(t=>t.stop())};
+document.getElementById("acomRecv").onclick=async()=>{try{
+const ctx=AC();await ctx.resume();
+acomStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+const src=ctx.createMediaStreamSource(acomStream),an=ctx.createAnalyser();
+an.fftSize=4096;an.smoothingTimeConstant=0.2;src.connect(an);
+const data=new Float32Array(an.frequencyBinCount);
+const out=document.getElementById("acomOut");
+let state="WAITING",bytes=[],hi=null,lastFreq=0,stable=0,lastAccepted=0;
+out.textContent="聆聽中…等待 SYNC 1200Hz";
+clearInterval(acomTimer);
+acomTimer=setInterval(()=>{an.getFloatFrequencyData(data);
+let bi=0,bv=-Infinity;
+for(let i=1;i<data.length;i++){const f=i*ctx.sampleRate/an.fftSize;
+if(f<900||f>6000)continue;if(data[i]>bv){bv=data[i];bi=i}}
+const f=bi*ctx.sampleRate/an.fftSize;
+if(bv<-55){stable=0;return}
+// 吸附到最近的協議頻率
+const cand=[SYNC,START,END,...Array.from({length:16},(_,n)=>dataFreq(n))];
+let nearest=cand[0];for(const c of cand)if(Math.abs(c-f)<Math.abs(nearest-f))nearest=c;
+if(Math.abs(nearest-f)>90){stable=0;return}
+if(nearest===lastFreq)stable++;else{lastFreq=nearest;stable=1}
+if(stable<2)return; // 幀穩定濾波：連續2幀
+const now=performance.now();
+if(nearest===lastAccepted&&now-(window._acomT||0)<90)return;
+lastAccepted=nearest;window._acomT=now;
+if(state==="WAITING"&&nearest===SYNC){state="SYNC";out.textContent="已同步，接收中…"}
+else if(state==="SYNC"&&nearest===START){state="DATA";hi=null}
+else if(state==="DATA"&&nearest>=2000&&nearest<=5000){
+const n=Math.round((nearest-2000)/200);
+if(hi===null)hi=n;else{bytes.push((hi<<4)|n);hi=null;
+out.textContent="接收中："+new TextDecoder().decode(new Uint8Array(bytes))}}
+else if(state==="DATA"&&nearest===END){state="SYNC";
+out.innerHTML="✅ 解碼結果：<b>"+new TextDecoder().decode(new Uint8Array(bytes))+"</b>（"+bytes.length+" bytes）"}
+},10);
+}catch(e){document.getElementById("acomOut").textContent="失敗："+e.message}};
+</script>
+</body></html>
