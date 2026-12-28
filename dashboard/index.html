@@ -20,18 +20,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;borde
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:22px;display:block}
 </style></head><body>
 <header><h1>🎙️ 房間聲學量測系統</h1><p>REW 概念網頁版：掃頻量測、頻率響應、RT60、瀑布圖與 PEQ 建議。支援 UMIK-1 / UMIK-2 校正檔。</p>
-<span class="badge" id="modeBadge">模擬模式</span></header>
+<span class="badge" id="modeBadge">實機模式</span></header>
 <main>
 <section>
 <div class="card"><h2>⚙️ 量測設定</h2>
-<label>模式</label><select id="mode"><option value="sim">模擬房間（示範）</option><option value="real">實機量測（麥克風）</option></select>
+<label>模式</label><select id="mode"><option value="real">實機量測（麥克風）</option><option value="sim">示範數據（模擬房間，非真實量測）</option></select>
 <label>掃頻長度（秒）</label><select id="dur"><option>3</option><option selected>5</option><option>10</option></select>
 <label>平滑</label><select id="smooth"><option value="0">無</option><option value="6" selected>1/6 octave</option><option value="3">1/3 octave</option><option value="12">1/12 octave</option></select>
 <label>UMIK 校正檔（.txt）</label><input type="file" id="calFile" accept=".txt">
 <button id="measure">▶ 開始量測</button>
 <button class="alt" id="exportEq">⬇ 匯出 PEQ 參數</button>
 <button class="ghost" id="exportCsv">⬇ 匯出頻率響應 CSV</button>
-<div id="status">模擬模式預設開啟，可直接按開始量測看完整流程。實機模式需允許麥克風，先把音量轉小。</div></div>
+<div id="status">尚未量測。接上 UMIK-2 或允許麥克風，先把音量轉小，按開始量測。</div></div>
 <div class="card"><h2>📐 使用提示</h2><p>麥克風放耳位、朝天花板用 90° 校正檔；量測音量約 75 dB SPL；左右聲道分開量；改擺位前後在同一位置重測。</p></div>
 </section>
 <section>
@@ -388,7 +388,7 @@ $("aiRun").onclick=async()=>{
  const step=t=>steps.innerHTML+=`<p>${t}</p>`;steps.innerHTML="";
  step(`① 系統 ${sys}，量測位置 ${pos} 個${pos>1?"（多位置取平均概念，模擬以單點示範；實機請逐位置量測後平均）":""}`);
  try{
-  if($("mode").value==="sim"){step("② 模擬掃頻量測中…");render(simIR(48000),48000,"AI 校準模擬量測")}
+  if($("mode").value==="sim"){step("② 示範數據掃頻中（非真實量測）…");render(simIR(48000),48000,"AI 校準模擬量測")}
   else{step("② 實機掃頻中，請保持安靜…");const{ir,sr}=await realMeasure();render(ir,sr,"AI 校準實機量測")}
  }catch(e){step("❌ 量測失敗："+e.message);return}
  step("③ 自動分析：駐波峰、RT60、清晰度評分…");
@@ -595,7 +595,7 @@ stream.getTracks().forEach(t=>t.stop());
 $("noiseOut").innerHTML=`<p>噪音 Leq <b>${(10*Math.log10(sum/n)).toFixed(1)} dB</b>，Peak ${peak.toFixed(1)} dB（未校正為相對值）。<br>頻段峰值：${Object.entries(band).map(([f,v])=>f+"Hz "+v.toFixed(0)).join("、")}<br>量測掃頻建議高於噪音 30dB 以上。</p>`;
 }catch(e){$("noiseOut").textContent="失敗："+e.message}};
 
-// 預設模擬示範
-render(simIR(48000),48000,"模擬模式示範中。切換實機模式並允許麥克風即可量測。");
+// 開頁等待真實量測，不顯示假數據
+document.querySelectorAll("canvas").forEach(c=>{const x=c.getContext("2d");x.fillStyle=getComputedStyle(document.body).getPropertyValue("--mut")||"#888";x.font="16px sans-serif";x.textAlign="center";x.fillText("等待量測",c.width/2,c.height/2)});
 </script>
 </body></html>
