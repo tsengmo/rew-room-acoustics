@@ -9,13 +9,13 @@
       "*.html",
       "package.json"
     ],
-    "productName": "rew-room-acoustics",
+    "productName": "聲島 SoundIsland",
     "win": {
       "artifactName": "rew-room-acoustics-win-x64.exe",
       "target": "portable"
     }
   },
-  "description": "房間聲學量測系統 — 台灣版 REW 概念",
+  "description": "聲島 SoundIsland — 台灣聲學量測與自動校準",
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"

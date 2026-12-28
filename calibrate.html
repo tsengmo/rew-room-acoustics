@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 自動校準｜REW 台灣版</title>
+<title>AI 自動校準｜聲島 SoundIsland</title>
 <link rel="stylesheet" href="assets/style.css"></head><body>
-<nav><span class="brand">REW 台灣版</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="on">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="">🧰 工具箱</a><a href="guide.html" class="">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
+<nav><span class="brand">聲島 SoundIsland</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="on">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="">🧰 工具箱</a><a href="guide.html" class="">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
 <div class="wrap"><div class="card"><h2>⚙️ 量測設定</h2>
 <label>模式</label><select id="mode"><option value="real">實機量測（麥克風）</option><option value="sim">示範數據（模擬房間，非真實量測）</option></select>
 <label>掃頻長度（秒）</label><select id="dur"><option>3</option><option selected>5</option><option>10</option></select>
@@ -27,6 +27,6 @@
 <button class="ghost" id="aiWiim">⬇ PEQ（WiiM 格式）</button>
 <button class="ghost" id="aiApo">⬇ PEQ（Equalizer APO 格式）</button></div><div class="card"><h2>📈 頻率響應</h2><canvas id="fr"></canvas></div><div class="card"><h2>⏱️ 殘響 RT60 / EDT</h2><div class="grid" id="rt"></div></div><div class="card"><h2>🎛️ PEQ 建議（低頻峰修正）</h2><table><thead><tr><th>頻率 Hz</th><th>Q</th><th>增益 dB</th><th>說明</th></tr></thead><tbody id="eq"></tbody></table>
 <p>只修峰不補谷；增益已保守打折，套用後請重測驗證。</p></div></div>
-<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<footer>聲島 SoundIsland · 台灣聲學量測與自動校準 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
 <script src="assets/app.js"></script><script src="assets/pro.js"></script>
 </body></html>

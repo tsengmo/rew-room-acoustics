@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>REW 台灣版｜AI 音響校準</title>
+<title>聲島 SoundIsland｜台灣聲學量測與自動校準</title>
 <link rel="stylesheet" href="assets/style.css"></head><body>
-<nav><span class="brand">REW 台灣版</span><a href="index.html" class="on">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="player.html">播放端</a><a href="receiver.html">接收端</a><a href="guide.html">使用指南</a></nav>
+<nav><span class="brand">聲島 SoundIsland</span><a href="index.html" class="on">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="player.html">播放端</a><a href="receiver.html">接收端</a><a href="guide.html">使用指南</a></nav>
 <div class="hero">
-<div class="en">ACOUSTIC<br>TAIWAN</div>
-<div class="zh">聲學量測</div>
-<p class="sub">Precision Intelligence Calibration Suite</p>
-<p>台灣版 REW 概念：雙裝置掃頻量測＋AI 自動校準。量完自動算修正、給 PEQ 參數直接套 WiiM / Equalizer APO / DSP。支援 UMIK-1 / UMIK-2 校正檔，真實量測預設，未量測不顯示假數據。</p>
+<div class="en">SOUND<br>ISLAND</div>
+<div class="zh">聲島</div>
+<p class="sub">台灣聲學量測與自動校準</p>
+<p>聲島 SoundIsland：雙裝置掃頻量測＋AI 自動校準。量完自動算修正、給 PEQ 參數直接套 WiiM / Equalizer APO / DSP。支援 UMIK-1 / UMIK-2 校正檔，真實量測預設，未量測不顯示假數據。</p>
 </div>
 
 <a class="entry" href="player.html"><h2>播放端</h2><p>監聽喇叭 / HiFi 音響 / 車載音響等</p><p class="en2">Audio Master Source</p></a>
@@ -17,7 +17,7 @@
 <a class="entry slim" href="guide.html"><h2>使用指南</h2><p class="en2">Operation Protocol</p></a>
 <a class="entry slim" href="#" onclick="document.getElementById('toolsModal').classList.add('open');return false"><h2>更多聲學工具</h2><p class="en2">Free Utilities</p></a>
 
-<footer>REW 台灣版 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<footer>聲島 SoundIsland · 台灣聲學量測與自動校準 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
 <script src="assets/app.js"></script><script src="assets/pro.js"></script>
 <div id="boot" style="position:fixed;inset:0;background:#050505;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d4af37;font-family:monospace;cursor:pointer">
 <div style="font-size:28px;letter-spacing:8px">SYSTEM BOOTING</div>
@@ -26,7 +26,7 @@
 <script>
 (function(){const b=document.getElementById("boot");
 if(sessionStorage.getItem("booted")){b.remove();return}
-const lines=["ACOUSTIC TAIWAN v2.0 ............ OK","雙觸發同步引擎 1kHz ............ OK","時鐘漂移補償 ppm ............... OK","逆濾波反卷積 ................... OK","波節保護 +3dB .................. OK","動態目標曲線 ................... OK","真實量測模式 ................... ON"];
+const lines=["SOUNDISLAND v2.0 ............ OK","雙觸發同步引擎 1kHz ............ OK","時鐘漂移補償 ppm ............... OK","逆濾波反卷積 ................... OK","波節保護 +3dB .................. OK","動態目標曲線 ................... OK","真實量測模式 ................... ON"];
 let i=0;const log=document.getElementById("bootLog");
 const iv=setInterval(()=>{log.textContent+=lines[i++]+"\n";
 if(i>=lines.length){clearInterval(iv);setTimeout(done,450)}},180);

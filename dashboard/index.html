@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>量測主頁｜REW 台灣版</title>
+<title>量測主頁｜聲島 SoundIsland</title>
 <link rel="stylesheet" href="../assets/style.css"></head><body>
-<nav><span class="brand">REW 台灣版</span><a href="../index.html" class="">🏠 主頁</a><a href="../calibrate.html" class="">🤖 AI 自動校準</a><a href="../dashboard/index.html" class="on">🎙️ 量測</a><a href="../player.html" class="">🔊 播放端</a><a href="../receiver.html" class="">📱 接收端</a><a href="../calc.html" class="">🏠 房間模態</a><a href="../delay.html" class="">⏱️ 延時</a><a href="../sub.html" class="">🔊 超低音</a><a href="../tools.html" class="">🧰 工具箱</a><a href="../guide.html" class="">📖 使用指南</a><a href="../deploy.html" class="">🛠️ 部署指南</a></nav>
+<nav><span class="brand">聲島 SoundIsland</span><a href="../index.html" class="">🏠 主頁</a><a href="../calibrate.html" class="">🤖 AI 自動校準</a><a href="../dashboard/index.html" class="on">🎙️ 量測</a><a href="../player.html" class="">🔊 播放端</a><a href="../receiver.html" class="">📱 接收端</a><a href="../calc.html" class="">🏠 房間模態</a><a href="../delay.html" class="">⏱️ 延時</a><a href="../sub.html" class="">🔊 超低音</a><a href="../tools.html" class="">🧰 工具箱</a><a href="../guide.html" class="">📖 使用指南</a><a href="../deploy.html" class="">🛠️ 部署指南</a></nav>
 <header><h1>🎙️ 量測主頁</h1><p>掃頻、頻響、RT60、瀑布圖、相位、PEQ。</p><span class="badge" id="modeBadge">實機模式</span></header><div class="wrap"><div class="card"><h2>⚙️ 量測設定</h2>
 <label>模式</label><select id="mode"><option value="real">實機量測（麥克風）</option><option value="sim">示範數據（模擬房間，非真實量測）</option></select>
 <label>掃頻長度（秒）</label><select id="dur"><option>3</option><option selected>5</option><option>10</option></select>
@@ -16,6 +16,6 @@
 <p>只修峰不補谷；增益已保守打折，套用後請重測驗證。</p></div><div class="card"><h2>〰️ 相位 / 群延遲</h2><canvas id="phase" class="small"></canvas><p>相位（度，wrap ±180）與群延遲（ms，右軸概念）。延遲已由脈衝峰對齊移除。</p></div><div class="card"><h2>⚡ 脈衝響應 / ETC / 階躍</h2><canvas id="imp" class="small"></canvas></div><div class="card"><h2>🔥 聲譜圖 Spectrogram</h2><canvas id="spec" class="small"></canvas><p>STFT 時間-頻率，顏色=電平；慢衰減駐波呈水平亮條。</p></div><div class="card"><h2>📊 失真 THD（估計）</h2><div class="grid" id="thd"></div><p>由掃頻前段諧波分離估計；模擬模式為示範值。精確量測請用訊號產生器單音＋RTA 看諧波。</p></div><div class="card"><h2>🎯 目標曲線 / 多曲線比較</h2><label>目標</label><select id="target"><option value="flat">平坦</option><option value="house">House curve（低頻+6dB→80Hz歸零，高頻緩降）</option><option value="tilt">傾斜 -1dB/oct（200Hz起）</option></select>
 <button class="ghost" id="saveMeas">💾 存量測 JSON</button><label>載入量測 JSON（疊圖比較）</label><input type="file" id="loadMeas" accept=".json">
 <div id="savedList"></div></div></div>
-<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<footer>聲島 SoundIsland · 台灣聲學量測與自動校準 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
 <script src="../assets/app.js"></script><script src="../assets/pro.js"></script>
 </body></html>

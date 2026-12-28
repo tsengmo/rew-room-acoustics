@@ -267,7 +267,7 @@ $("aiReport").onclick=()=>{if(aiNeed())return;const r=aiResult;
  <p>評分邏輯見 repo README；PEQ 後曲線為預測，套用後請重測。</p></body></html>`)};
 
 
-// ---- 聲學覺醒台灣版功能 ----
+// ---- 聲島雙裝置與工具集功能 ----
 function wavBlob(samples,sr){const n=samples.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);
 const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
 ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);

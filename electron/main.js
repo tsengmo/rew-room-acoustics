@@ -1,7 +1,7 @@
 const { app, BrowserWindow, session } = require('electron');
 const path = require('path');
 function createWindow() {
-  const win = new BrowserWindow({ width: 1280, height: 860, autoHideMenuBar: true,
+  const win = new BrowserWindow({ title: '聲島 SoundIsland — 台灣聲學量測與自動校準', width: 1280, height: 860, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false } });
   win.loadFile(path.join(__dirname, '..', 'index.html'));
 }

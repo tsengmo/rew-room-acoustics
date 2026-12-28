@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>聲學通訊｜REW 台灣版</title>
+<title>聲學通訊｜聲島 SoundIsland</title>
 <link rel="stylesheet" href="assets/style.css"></head><body>
-<nav><span class="brand">REW 台灣版</span><a href="index.html">🏠 主頁</a><a href="calibrate.html">🤖 AI 自動校準</a><a href="dashboard/index.html">🎙️ 量測</a><a href="player.html">🔊 播放端</a><a href="receiver.html">📱 接收端</a><a href="lab.html">🧪 專業解析</a><a href="acom.html" class="on">📡 聲學通訊</a><a href="guide.html">📖 使用指南</a></nav>
+<nav><span class="brand">聲島 SoundIsland</span><a href="index.html">🏠 主頁</a><a href="calibrate.html">🤖 AI 自動校準</a><a href="dashboard/index.html">🎙️ 量測</a><a href="player.html">🔊 播放端</a><a href="receiver.html">📱 接收端</a><a href="lab.html">🧪 專業解析</a><a href="acom.html" class="on">📡 聲學通訊</a><a href="guide.html">📖 使用指南</a></nav>
 <div class="wrap">
 <div class="card"><h2>📡 聲學通訊（文字音頻編碼）</h2>
 <p>多頻 FSK 純音頻信道：一台喇叭發送、另一台麥克風接收解碼。SYNC 1200Hz、START 1500Hz、資料 2000–5000Hz（步進 200Hz，16 進位）、END 5500Hz，每符號 40ms。安靜環境、距離 1–3m 效果較好。</p>
-<label>要傳送的文字（UTF-8，中英文皆可）</label><input id="acomText" value="你好 REW 台灣版">
+<label>要傳送的文字（UTF-8，中英文皆可）</label><input id="acomText" value="你好 聲島">
 <button id="acomSend">🔊 音頻發送</button>
 <button class="alt" id="acomWav">⬇ 匯出 WAV</button>
 <div id="acomSendStatus"></div></div>
@@ -16,7 +16,7 @@
 <button class="ghost" id="acomStop">⏹ 停止</button>
 <div id="acomOut">尚未接收。按開始後，讓另一台裝置播放音頻訊息。</div></div>
 </div>
-<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<footer>聲島 SoundIsland · 台灣聲學量測與自動校準 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
 <script src="assets/app.js"></script><script src="assets/pro.js"></script>
 <script>
 "use strict";
