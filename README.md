@@ -35,3 +35,11 @@
 ## 授權
 
 MIT License © 曾默 / tsengmo
+
+## 補充功能（對照 REW 官方 help 文件）
+
+已讀官方 help：Making Measurements、SPL and Phase、Distortion、Group Delay、RT60、Clarity、Waterfall、Spectrogram、Impulse/Impulse Graph、SPL Meter、Signal Generator、RTA、EQ Window、Room Simulator、Overlays、Minimum Phase、Limits of EQ、Cal Files、SPL Calibration。
+
+新增：相位/群延遲圖、脈衝/ETC 包絡、聲譜圖 Spectrogram、THD 估計、C50/C80/D50 清晰度、目標曲線（平坦/House/傾斜）、量測 JSON 存檔/載入多曲線疊圖、房間模式計算器（軸向/切向/斜向）、訊號產生器（正弦/粉紅/白噪音/方波/掃頻）、RTA 即時頻譜、SPL 計（Slow/Leq/Peak，UMIK Sens Factor 偏移）。
+
+未做（瀏覽器限制或進階）：阻抗量測、Thiele-Small、最小相位生成、burst decay、stepped sine、multi-input、AV 處理器通訊。THD 為估計值，精確量測用單音+RTA。
