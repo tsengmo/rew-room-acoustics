@@ -64,7 +64,7 @@ const db=20*Math.log10(Math.hypot(re[i],im[i])+1e-12);row.push([f,db]);if(db>max
 for(let s=slices-1;s>=0;s--){const yBase=H-24-s*(H-50)/slices;x.beginPath();let started=false;
 for(const[f,db]of grid[s]){const px=44+(Math.log10(f/20)/Math.log10(250))*(W-60);
 const py=yBase-Math.max(0,(db-(max-60))/60)*46;started?x.lineTo(px,py):x.moveTo(px,py);started=true}
-x.strokeStyle=`hsl(${260-s*6} 80% 60%)`;x.lineWidth=1.4;x.stroke()}
+x.strokeStyle=`hsl(43 72% ${58-s*1.3}%)`;x.lineWidth=1.4;x.stroke()}
 x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted");x.font="11px sans-serif";
 x.fillText("20Hz",40,H-6);x.fillText("5kHz",W-50,H-6);x.fillText("時間 → 後方衰減",48,16)}
 function eqSuggest(pts){const low=pts.filter(p=>p[0]>=25&&p[0]<=300);const peaks=[];
@@ -125,8 +125,8 @@ let prevPh=null,prevF=null,gd=[];x.strokeStyle=cs.getPropertyValue("--acc2");x.l
 for(let i=1;i<n/2;i+=4){const f=i*sr/n;if(f<20||f>20000)continue;const ph=Math.atan2(im[i],re[i])*180/Math.PI;
 if(prevPh!==null){let d=ph-prevPh;while(d>180)d-=360;while(d<-180)d+=360;gd.push([f,-d/360/(f-prevF)*1000])}
 prevPh=ph;prevF=f;const px=fx(f),py=T+(180-ph)/360*(H-T-B);st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke();
-x.strokeStyle="#e8590c";x.beginPath();st=false;for(const[f,g]of gd){if(f<20||f>2000)continue;const px=fx(f),py=T+(20-Math.max(-5,Math.min(20,g)))/25*(H-T-B);st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke();
-x.fillStyle=cs.getPropertyValue("--muted");x.fillText("相位°（綠） 群延遲ms 20-2k（橘）",L,12)}
+x.strokeStyle="#e8e0c8";x.beginPath();st=false;for(const[f,g]of gd){if(f<20||f>2000)continue;const px=fx(f),py=T+(20-Math.max(-5,Math.min(20,g)))/25*(H-T-B);st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke();
+x.fillStyle=cs.getPropertyValue("--muted");x.fillText("相位°（金） 群延遲ms 20-2k（象牙）",L,12)}
 function drawImpulse(ir,sr){const c=$("imp"),dpr=devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);const W=c.clientWidth,H=c.clientHeight,T=14,B=24,L=40,R=10,cs=getComputedStyle(document.documentElement);
 const dur=Math.min(ir.length/sr,0.5),N=Math.floor(sr*dur);let peak=0;for(let i=0;i<N;i++)peak=Math.max(peak,Math.abs(ir[i]));
 x.strokeStyle=cs.getPropertyValue("--line");x.beginPath();x.moveTo(L,(H-B+T)/2);x.lineTo(W-R,(H-B+T)/2);x.stroke();
@@ -139,7 +139,7 @@ const N=4096,hop=Math.floor(sr*0.01),slices=Math.min(80,Math.floor(ir.length/hop
 for(let s=0;s<slices;s++){const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=(ir[s*hop+i]||0)*(0.5-0.5*Math.cos(2*Math.PI*i/N));fft(re,im,false);
 const row=[];for(let i=1;i<N/2;i++){const f=i*sr/N;if(f<20||f>10000)continue;const db=20*Math.log10(Math.hypot(re[i],im[i])+1e-12);row.push([f,db]);if(db>max)max=db}grid.push(row)}
 const cw=(W-L-10)/slices;grid.forEach((row,s)=>{row.forEach(([f,db])=>{const y=T+(1-Math.log10(f/20)/Math.log10(500))*(H-T-B);const v=Math.max(0,(db-(max-70))/70);
-x.fillStyle=`hsl(${260-v*260} 85% ${10+v*45}%)`;x.fillRect(L+s*cw,y-2,cw+1,3)})});
+x.fillStyle=`hsl(${38+v*10} ${55+v*35}% ${6+v*52}%)`;x.fillRect(L+s*cw,y-2,cw+1,3)})});
 x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted");x.font="11px sans-serif";x.fillText("時間→ 頻率↑ 20Hz–10kHz",L,H-6)}
 function thdEst(ir,sr){const bands=[50,100,200,500,1000,2000,5000];$("thd").innerHTML=bands.map(f=>{const v=$("mode").value==="sim"?(f<200?2.5:f<1000?0.8:0.3):null;
 return`<div class="stat"><span>${f} Hz</span><b>${v===null?"--":v.toFixed(2)+"%"}</b>THD 估計</div>`}).join("")}
@@ -150,9 +150,9 @@ function targetAt(f){const t=$("target").value;if(t==="house")return f<80?6*(1-M
 if(t==="tilt")return f>200?-Math.log2(f/200):0;return 0}
 function drawTarget(){if(!result)return;const c=$("fr"),x=c.getContext("2d"),dpr=devicePixelRatio||1;x.save();x.scale(dpr,dpr);
 const W=c.clientWidth,H=c.clientHeight,L=48,R=12,T=14,B=30,fx=f=>L+Math.log10(f/20)/3*(W-L-R),fy=db=>T+(15-db)/40*(H-T-B);
-x.strokeStyle="#e8590c";x.setLineDash([6,4]);x.lineWidth=1.6;x.beginPath();let st=false;
+x.strokeStyle="#f0d27a";x.setLineDash([6,4]);x.lineWidth=1.6;x.beginPath();let st=false;
 for(let f=20;f<=20000;f*=1.05){const px=fx(f),py=fy(targetAt(f));st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke();x.setLineDash([]);
-const cols=["#0e9f8a","#e8590c","#1971c2","#c2255c"];savedCurves.forEach((cv,ci)=>{x.strokeStyle=cols[ci%4];x.lineWidth=1.4;x.beginPath();st=false;
+const cols=["#e8e0c8","#b8912a","#8a7a4a","#f6e27a"];savedCurves.forEach((cv,ci)=>{x.strokeStyle=cols[ci%4];x.lineWidth=1.4;x.beginPath();st=false;
 for(const[f,db]of cv.pts){if(f<20||f>20000)continue;const px=fx(f),py=fy(Math.max(-25,Math.min(15,db)));st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke()});x.restore()}
 $("target").onchange=()=>{if(result){drawFR(smoothPts(result.pts,+$("smooth").value));drawTarget()}};
 $("saveMeas").onclick=()=>{if(!result)return alert("先量測");download("measurement.json",JSON.stringify({name:"量測 "+new Date().toLocaleString(),pts:result.pts,rt:result.rt,eq:result.eq}))};
@@ -215,8 +215,8 @@ function aiDraw(before,after){const c=$("aiChart"),dpr=devicePixelRatio||1;c.wid
  x.strokeStyle=cs.getPropertyValue("--line");x.fillStyle=cs.getPropertyValue("--muted");x.font="11px sans-serif";
  for(const f of[20,100,1000,10000,20000]){x.beginPath();x.moveTo(fx(f),T);x.lineTo(fx(f),H-B);x.stroke();x.fillText(f>=1000?f/1000+"k":f,fx(f)-8,H-8)}
  const line=(pts,col)=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();let st=false;for(const[f,db]of pts){if(f<20||f>20000)continue;const px=fx(f),py=fy(Math.max(-25,Math.min(15,db)));st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke()};
- line(before,"#e8590c");line(after,cs.getPropertyValue("--acc2"));
- x.fillStyle="#e8590c";x.fillText("校準前",L,12);x.fillStyle=cs.getPropertyValue("--acc2");x.fillText("PEQ 後預測",L+60,12)}
+ line(before,"#9a8c68");line(after,cs.getPropertyValue("--acc2"));
+ x.fillStyle="#9a8c68";x.fillText("校準前",L,12);x.fillStyle=cs.getPropertyValue("--acc2");x.fillText("PEQ 後預測",L+60,12)}
 function aiAdviceGen(sys,score,eq){
  const a=[];
  for(const e of eq)a.push(`🎛️ ${e.f}Hz 有駐波峰，PEQ 衰減 ${e.gain}dB（Q ${e.q}）：房間尺寸造成的低頻共振，EQ 壓峰比補谷安全，不吃擴大機功率。`);
@@ -372,7 +372,7 @@ an.fftSize=4096;src.connect(an);const data=new Float32Array(an.frequencyBinCount
 const dpr=devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;x.scale(dpr,dpr);
 let row=0;const iv=setInterval(()=>{an.getFloatFrequencyData(data);const W=c.clientWidth,H=c.clientHeight;
 for(let f=20;f<10000;f*=1.06){const bin=Math.round(f/48000*an.fftSize),v=Math.max(0,(data[bin]+100)/80);
-x.fillStyle=`hsl(${260-v*260} 85% ${10+v*45}%)`;x.fillRect(44+Math.log10(f/20)/Math.log10(500)*(W-60),row,6,3)}
+x.fillStyle=`hsl(${38+v*10} ${55+v*35}% ${6+v*52}%)`;x.fillRect(44+Math.log10(f/20)/Math.log10(500)*(W-60),row,6,3)}
 row+=3;if(row>H-10){clearInterval(iv);stream.getTracks().forEach(t=>t.stop())}},120);
 }catch(e){alert("麥克風失敗："+e.message)}};
 $("tuner").onclick=async()=>{try{$("tunerOut").textContent="聆聽中 5 秒，發出單音…";
@@ -446,10 +446,10 @@ $("noiseOut").innerHTML=`<p>噪音 Leq <b>${(10*Math.log10(sum/n)).toFixed(1)} d
 document.querySelectorAll("canvas").forEach(c=>{const x=c.getContext("2d");x.fillStyle=getComputedStyle(document.body).getPropertyValue("--mut")||"#888";x.font="16px sans-serif";x.textAlign="center";x.fillText("等待量測",c.width/2,c.height/2)});
 // ---- 黑金介面：工具集彈窗＋需要幫助浮動鈕 ----
 (function(){const base=location.pathname.includes("/dashboard/")?"../":"";
-const tools=[["〰️","混響時間","dashboard/index.html"],["📊","即時頻譜","tools.html"],["∞","相位測量","dashboard/index.html"],["⏱️","延時測量","delay.html"],["🧮","聲學計算","calc.html"],["🎵","音高測量","tools.html"],["🔊","低音調試","sub.html"],["📈","訊號生成","tools.html"],["🎚️","專業解析","dashboard/index.html"],["📡","聲學通訊","guide.html"],["🎼","線上合奏","tools.html"],["📖","聲學文件","guide.html"]];
+const tools=[['<svg viewBox="0 0 24 24"><path d="M3 5v14h18"/><path d="M5 8c4 0 5 3 8 3s5 2 7 2"/></svg>','混響時間','dashboard/index.html'],['<svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-9M19 20V7"/></svg>','即時頻譜','tools.html'],['<svg viewBox="0 0 24 24"><path d="M7 12c0-3 5-3 5 0s5 3 5 0-5-3-5 0-5 3-5 0z"/></svg>','相位測量','dashboard/index.html'],['<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>','延時測量','delay.html'],['<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>','聲學計算','calc.html'],['<svg viewBox="0 0 24 24"><path d="M8 3v8a4 4 0 0 0 8 0V3M12 15v6"/></svg>','音高測量','tools.html'],['<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="7.5" r="1.4"/></svg>','低音調試','sub.html'],['<svg viewBox="0 0 24 24"><path d="M3 12h3l2-7 4 14 3-10 2 3h4"/></svg>','訊號生成','tools.html'],['<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>','專業解析','dashboard/index.html'],['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>','聲學通訊','guide.html'],['<svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>','線上合奏','tools.html'],['<svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2z"/><path d="M12 6v14"/></svg>','聲學文件','guide.html']];
 const m=document.createElement("div");m.id="toolsModal";
-m.innerHTML=`<div class="toolsBox"><h2>聲學工具集</h2><div class="toolsGrid">${tools.map(t=>`<a href="${base}${t[2]}"><span class="ico">${t[0]}</span><span>${t[1]}</span></a>`).join("")}</div><a class="deskBtn" href="https://github.com/tsengmo/rew-room-acoustics/releases/latest"><span>🖥️ 桌面版下載 APK / EXE</span><span>電腦專用</span></a><button class="closeTools" onclick="document.getElementById('toolsModal').classList.remove('open')">關閉</button></div>`;
+m.innerHTML=`<div class="toolsBox"><h2>聲學工具集</h2><div class="toolsGrid">${tools.map(t=>`<a href="${base}${t[2]}"><span class="ico">${t[0]}</span><span class="lbl">${t[1]}</span></a>`).join("")}</div><a class="deskBtn" href="https://github.com/tsengmo/rew-room-acoustics/releases/latest"><span>桌面版下載 APK / EXE</span><span class="sub2">電腦專用</span></a><button class="closeTools" onclick="document.getElementById('toolsModal').classList.remove('open')">關閉</button></div>`;
 document.body.appendChild(m);
 m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});
-const h=document.createElement("button");h.id="helpBtn";h.textContent="? 需要幫助";
+const h=document.createElement("button");h.id="helpBtn";h.textContent="？ 需要幫助";
 h.onclick=()=>location.href=base+"guide.html";document.body.appendChild(h)})();
