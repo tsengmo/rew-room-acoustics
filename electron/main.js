@@ -3,7 +3,7 @@ const path = require('path');
 function createWindow() {
   const win = new BrowserWindow({ width: 1280, height: 860, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false } });
-  win.loadFile(path.join(__dirname, '..', 'dashboard', 'index.html'));
+  win.loadFile(path.join(__dirname, '..', 'index.html'));
 }
 app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(permission === 'media'));

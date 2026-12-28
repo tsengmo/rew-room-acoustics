@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用指南｜房間聲學量測系統</title>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><span class="brand">🎙️ 房間聲學量測</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="">🧰 工具箱</a><a href="guide.html" class="on">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
+<div class="wrap"><div class="card"><h2>📐 使用提示</h2><p>麥克風放耳位、朝天花板用 90° 校正檔；量測音量約 75 dB SPL；左右聲道分開量；改擺位前後在同一位置重測。</p></div><div class="card"><h2>🎧 耳機專用模式 / 手機麥克風注意</h2>
+<p><b>耳機模式：</b>耳機平放桌面、麥克風貼近單體中心（或用耦合器/紙杯簡易耦合），左右耳分開量；PEQ 只修峰、增益 ±4dB 內；戴法與密封影響低頻，量測值只做相對參考。</p>
+<button id="hpMode">🎧 切換耳機模式（AI 精靈設為耳機）</button>
+<p><b>手機麥克風注意：</b>手機麥多有高通與降噪，低頻（&lt;60Hz）與絕對聲壓不可靠；關閉通話降噪/語音增強；手機放腳架勿手持；殼孔勿遮住；Android/iOS 瀏覽器需 HTTPS 才給麥克風權限；精確量測請用 UMIK-1/2。</p></div></div><div class="wrap"><div class="card"><h2>📖 使用指南</h2>
+<p><b>單裝置量測：</b>UMIK-2 接 USB、架耳位朝天花板、載 90° 校正檔 → <a href="dashboard/index.html">量測頁</a> 按開始，音量約 75dB SPL，左右分開量。</p>
+<p><b>雙裝置：</b>接收端先按錄音，播放端再播掃頻；藍牙有延遲只適合相對比較，有線優先。</p>
+<p><b>AI 校準：</b>選系統類型一鍵跑完，PEQ 參數套 WiiM / Equalizer APO / DSP，套完重測驗證。</p>
+<p><b>注意：</b>關閉 EQ 與音效美化、環境安靜、麥克風勿遮擋；手機麥低頻與絕對聲壓不可靠，精確量測用 UMIK。</p></div></div>
+<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<script src="assets/app.js"></script>
+</body></html>

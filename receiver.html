@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接收端｜房間聲學量測系統</title>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><span class="brand">🎙️ 房間聲學量測</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="on">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="">🧰 工具箱</a><a href="guide.html" class="">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
+<div class="wrap"><div class="card"><h2>📱 雙裝置模式（聲學覺醒台灣版）</h2>
+<p>一台當播放端發掃頻，另一台當接收端在耳位錄音量測，不用同一台又播又錄。</p>
+<button class="ghost" id="tabPlay">🔊 播放端</button><button class="ghost" id="tabRecv">🎙️ 接收端</button>
+<div id="panePlay"><h3>播放端流程</h3><p>1. 這台接音響（AUX/HDMI/藍牙，藍牙有延遲只適合相對比較）<br>2. 音量先轉小，按下方下載校準音訊或直接播放掃頻<br>3. 接收端按錄音後，這台再播掃頻，兩邊同時開始</p>
+<button id="dualPlay">▶ 播放掃頻 20Hz–20kHz</button>
+<button class="alt" id="dlWav">⬇ 下載校準音訊 WAV（掃頻＋1kHz 校準音）</button></div>
+<div id="paneRecv" style="display:none"><h3>接收端流程</h3><p>1. 手機/電腦放耳位，麥克風朝天花板<br>2. 按錄音，播放端播掃頻，全程保持安靜<br>3. 錄完自動反卷積出頻響/RT60/PEQ</p>
+<button id="dualRec">⏺ 開始錄音量測（12 秒）</button></div>
+<div id="dualStatus"></div></div><div class="card"><h2>🎧 耳機專用模式 / 手機麥克風注意</h2>
+<p><b>耳機模式：</b>耳機平放桌面、麥克風貼近單體中心（或用耦合器/紙杯簡易耦合），左右耳分開量；PEQ 只修峰、增益 ±4dB 內；戴法與密封影響低頻，量測值只做相對參考。</p>
+<button id="hpMode">🎧 切換耳機模式（AI 精靈設為耳機）</button>
+<p><b>手機麥克風注意：</b>手機麥多有高通與降噪，低頻（&lt;60Hz）與絕對聲壓不可靠；關閉通話降噪/語音增強；手機放腳架勿手持；殼孔勿遮住；Android/iOS 瀏覽器需 HTTPS 才給麥克風權限；精確量測請用 UMIK-1/2。</p></div><div class="card"><h2>📈 頻率響應</h2><canvas id="fr"></canvas></div><div class="card"><h2>⏱️ 殘響 RT60 / EDT</h2><div class="grid" id="rt"></div></div><div class="card"><h2>🎛️ PEQ 建議（低頻峰修正）</h2><table><thead><tr><th>頻率 Hz</th><th>Q</th><th>增益 dB</th><th>說明</th></tr></thead><tbody id="eq"></tbody></table>
+<p>只修峰不補谷；增益已保守打折，套用後請重測驗證。</p></div></div><script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("tabRecv").click())</script>
+<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<script src="assets/app.js"></script>
+</body></html>

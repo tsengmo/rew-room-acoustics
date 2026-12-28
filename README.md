@@ -2,7 +2,17 @@
 
 瀏覽器直接跑的房間聲學量測工具，概念參考 REW（Room EQ Wizard）：掃頻量測、頻率響應、RT60/EDT、瀑布圖、PEQ 建議。
 
-**線上使用**：https://tsengmo.github.io/rew-room-acoustics/dashboard/
+**線上使用（主頁）**：https://tsengmo.github.io/rew-room-acoustics/
+
+## 頁面結構（多頁式）
+
+- `index.html` 主頁：產品介紹、功能入口卡片、APK/EXE 下載
+- `calibrate.html` AI 自動校準精靈
+- `dashboard/index.html` 量測主頁（掃頻/頻響/RT60/瀑布/相位/PEQ）
+- `player.html` 播放端、`receiver.html` 接收端（雙裝置）
+- `calc.html` 房間模態、`delay.html` 延時、`sub.html` 超低音
+- `tools.html` 工具箱、`guide.html` 使用指南、`deploy.html` 部署指南
+- 共用 `assets/style.css`、`assets/app.js` 與導覽列；真實模式預設不變
 
 ## 功能
 
@@ -30,7 +40,7 @@
 
 ## 本地使用
 
-直接用瀏覽器開啟 `dashboard/index.html` 即可（實機量測需 HTTPS 或 localhost 才能用麥克風）。
+直接用瀏覽器開啟 `index.html` 即可（實機量測需 HTTPS 或 localhost 才能用麥克風）。
 
 ## 授權
 

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具箱｜房間聲學量測系統</title>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><span class="brand">🎙️ 房間聲學量測</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="on">🧰 工具箱</a><a href="guide.html" class="">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
+<div class="wrap"><div class="card"><h2>🎛️ 訊號產生器</h2><label>類型</label><select id="genType"><option value="sine">正弦</option><option value="pink">粉紅噪音</option><option value="white">白噪音</option><option value="square">方波</option><option value="sweep">掃頻</option></select>
+<label>頻率 Hz</label><input id="genFreq" type="number" value="1000"><label>電平 dBFS</label><input id="genDb" type="number" value="-20">
+<button id="genPlay">▶ 播放</button><button class="ghost" id="genStop">⏹ 停止</button></div><div class="card"><h2>📡 RTA 即時頻譜 / SPL 計</h2><button id="rtaBtn">▶ 開啟麥克風 RTA + SPL</button><canvas id="rta" class="small"></canvas>
+<div class="grid"><div class="stat"><span>SPL (Z, Slow)</span><b id="splVal">-- dB</b></div><div class="stat"><span>Leq</span><b id="leqVal">-- dB</b></div><div class="stat"><span>Peak</span><b id="peakVal">-- dBFS</b></div></div>
+<p>未校正時為相對值；載入 UMIK 校正檔含 Sens Factor 時套用偏移估計。</p></div><div class="card"><h2>🧪 進階量測工具</h2>
+<button id="rtLive">⏱️ RT60 即時量測（拍手/關門聲衰減）</button><div id="rtLiveOut"></div>
+<button id="minPhase">〰️ 最小相位估算（由頻響）</button><canvas id="mpChart" class="small"></canvas>
+<button id="rtaWf">🌊 RTA 瀑布（麥克風即時）</button><canvas id="rtaWfC" class="small"></canvas>
+<button id="tuner">🎵 音調儀（音高偵測）</button><div id="tunerOut"></div>
+<label>數據解析：上傳量測 JSON / 頻響 CSV</label><input type="file" id="parseFile" accept=".json,.csv">
+<div id="parseOut"></div></div><div class="card"><h2>🧰 實用工具箱</h2>
+<h3>分頻計算（Butterworth 二階）</h3>
+<label>分頻 Hz</label><input id="xoF" type="number" value="2500"><label>喇叭阻抗 Ω</label><input id="xoZ" type="number" value="8">
+<button id="xoCalc">計算 L/C</button><div id="xoOut"></div>
+<h3>Sabine 殘響公式</h3>
+<label>房間體積 m³</label><input id="sabV" type="number" value="56"><label>總吸音量 sabins</label><input id="sabA" type="number" value="20">
+<button id="sabCalc">計算 RT60</button><div id="sabOut"></div>
+<h3>立體聲定位</h3>
+<label>喇叭間距 m</label><input id="stW" type="number" value="2.2" step="0.1"><label>聆聽距離 m</label><input id="stD" type="number" value="2.4" step="0.1">
+<button id="stCalc">計算夾角</button><div id="stOut"></div>
+<h3>喇叭擺位建議</h3>
+<label>房間長×寬 m</label><input id="spRoom" value="5×4">
+<button id="spCalc">擺位建議</button><div id="spOut"></div>
+<h3>EQ 模擬</h3>
+<label>低頻 dB</label><input id="eqLow" type="range" min="-12" max="12" value="0">
+<label>中頻 dB</label><input id="eqMid" type="range" min="-12" max="12" value="0">
+<label>高頻 dB</label><input id="eqHigh" type="range" min="-12" max="12" value="0">
+<canvas id="eqSim" class="small"></canvas>
+<h3>噪音分析 / SPL 計</h3>
+<button id="noiseBtn">🔇 噪音分析（麥克風 5 秒）</button><div id="noiseOut"></div>
+<p>SPL 計見上方 RTA 區（Slow/Leq/Peak）。</p></div><div class="card"><h2>🕘 歷史記錄</h2>
+<button id="histSave">💾 存本次量測到歷史</button><div id="histList"></div>
+<button class="alt" id="histReport">⬇ 匯出歷史報告 HTML</button></div></div>
+<footer>台灣版 REW 概念 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<script src="assets/app.js"></script>
+</body></html>
