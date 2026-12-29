@@ -25,7 +25,7 @@ v1.5.1：AI 自動校準、PEQ 匯出、lab/acom/sub/delay 進階工具與測量
 - `dashboard/index.html` 量測主頁（掃頻/頻響/RT60/瀑布/相位/PEQ）
 - `player.html` 播放端、`receiver.html` 接收端（雙裝置）
 - `calc.html` 房間模態、`delay.html` 延時、`sub.html` 超低音
-- `report.html` 聲場測量報告產生器（施工前後 REW `.mdat` 匯入、RT60/C50/C80、Decay 瀑布圖、XY 散布圖、施工前後照片、自動分析文字、匯出 HTML/列印 PDF）
+- `report.html` 聲場測量報告產生器（施工前後 REW `.mdat` 匯入、RT60/C50/C80、Decay 瀑布圖、XY 散布圖、施工前後照片、自動分析文字、主要匯出 PDF/DOCX、HTML 次要）
 - `tools.html` 工具箱、`guide.html` 使用指南、`deploy.html` 部署指南
 - 共用 `assets/style.css`、`assets/app.js` 與導覽列；真實模式預設不變
 

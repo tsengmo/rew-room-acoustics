@@ -28,7 +28,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 <nav><span class="brand"><img src="assets/logo-mark.svg" alt="">聲島 SoundIsland</span><a href="index.html">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="report.html" class="on">測量報告</a><a href="tools.html">工具箱</a><a href="guide.html">使用指南</a></nav>
 <div class="wrap">
 <header style="padding:26px 0 8px"><h1>聲場測量報告產生器</h1>
-<p>量測完把參數填進來（或匯入 REW .mdat / 量測 JSON），自動生成 RT60 殘響、語言清晰度 C50、音樂清晰度 C80 分析報告，含施工前後照片與對照圖，可匯出 HTML 或列印成 PDF。真實模式預設：未填數據不顯示假數據；示範數據需手動載入並明確標示。</p></header>
+<p>量測完把參數填進來（或匯入 REW .mdat / 量測 JSON），自動生成 RT60 殘響、語言清晰度 C50、音樂清晰度 C80 分析報告，含施工前後照片與對照圖，主要匯出 PDF / DOCX（HTML 為次要格式）。真實模式預設：未填數據不顯示假數據；示範數據需手動載入並明確標示。</p></header>
 
 <div class="noprint">
 <div class="card"><h2>1. 場域資訊</h2><div class="rgrid">
@@ -69,8 +69,10 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 
 <div class="card"><h2>4. 生成與匯出</h2>
 <button id="gen">生成報告</button>
-<button class="alt" id="expHtml">⬇ 匯出報告 HTML</button>
-<button class="alt" id="expPdf">🖨 列印 / 存成 PDF</button>
+<button class="alt" id="expPdf">⬇ 匯出 PDF（主要）</button>
+<button class="alt" id="expDocx">⬇ 匯出 DOCX（主要）</button>
+<button class="ghost" id="expHtml">匯出 HTML（次要）</button>
+<button class="ghost" id="expPrint">🖨 列印</button>
 <button class="ghost" id="saveJson">💾 存參數 JSON</button>
 <label>載入參數 JSON</label><input type="file" id="loadJson" accept=".json">
 <div id="status"></div></div>
@@ -79,6 +81,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 <div id="doc"><p style="text-align:center;color:#777">填好參數後按「生成報告」，報告會出現在這裡。</p></div>
 </div>
 <footer>聲島 SoundIsland · 台灣聲學量測與自動校準 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<script src="assets/report-export.js"></script>
 <script>
 const $=id=>document.getElementById(id), BANDS=[125,250,500,1000,2000,4000];
 const REF={multi:[1.0,1.4,"多功能廳"],class:[0.6,0.8,"教室"],meet:[0.4,0.6,"會議室"],lecture:[0.6,0.8,"演講廳"],theater:[0.8,1.2,"劇院"],concert:[1.8,2.2,"古典音樂廳"],opera:[1.4,1.6,"歌劇院"],cinema:[0.8,1.0,"電影院"],studio:[0.2,0.4,"錄音室"]};
@@ -283,12 +286,19 @@ function build(){
  <h3>🔍 總結</h3>
  <p>${venue}施工前平均 RT60 約 ${f(bAvg)} 秒，迴音干擾嚴重；經${proj}後降至約 ${f(aAvg)} 秒${imp!=null?`，整體改善 ${f(imp)} 秒`:""}，中頻段改善最明顯。對照聲學標準，改善後數值${inRef?`已落入${pname}理想區間`:"接近建議區間"}，C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB，兼具語言溝通清晰度與自然音樂表現，轉化為高品質多功能場域。</p>
  <ul><li><b>RT60：</b>施工後平均 ${f(aAvg)} 秒，${inRef?"落入":"接近"}${pname}建議範圍 ${lo}–${hi} 秒。</li><li><b>C50：</b>${f(c50a,1)} dB，語言清晰度「${c50grade(c50a)}」。</li><li><b>C80：</b>${f(c80a,1)} dB，可支援教學與基礎音樂應用。</li></ul><h3>後續改善建議</h3><p>若低頻（125–250Hz）RT60 仍明顯高於中高頻，建議優先增加低頻吸音（較厚吸音材、低頻陷阱或天花板懸吊吸音體），並以書櫃、窗簾與軟裝增加散射；調整後應以相同量測位置複測 RT60、C50、C80，確認改善而非只看單次數值。整體而言，本場域具備多功能應用潛力，可兼顧教學、講座與小型音樂活動。</p><p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
-$("gen").onclick=()=>{$("doc").innerHTML=build();document.title=(($("venue").value||"").trim()||"未命名場域")+"測量報告";$("status").textContent="報告已生成，可匯出 HTML 或列印 PDF。";$("doc").scrollIntoView({behavior:"smooth"})};
+const reportName=()=>(($("venue").value||"").trim().replace(/[\\/:*?"<>|]/g,"")||"未命名場域")+"聲場量測報告";
+$("gen").onclick=()=>{$("doc").innerHTML=build();document.title=reportName();$("status").textContent="報告已生成，主要匯出 PDF / DOCX。";$("doc").scrollIntoView({behavior:"smooth"})};
 $("expHtml").onclick=()=>{const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>聲場測量報告</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:900px;margin:auto;padding:40px;line-height:1.9;color:#222}h1{text-align:center}h2{border-bottom:2px solid #c9a227}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:center}th{background:#f3ecd8}img{max-width:100%}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.meta{text-align:center;color:#555}@media print{body{padding:0}}</style></head><body>${build()}</body></html>`;
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=($("venue").value||"聲場")+"測量報告.html";a.click()};
-const pdfTitle=()=>{document.title=(($("venue").value||"").trim()||"未命名場域")+"測量報告"};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=reportName()+".html";a.click()};
+const pdfTitle=()=>{document.title=reportName()};
 window.addEventListener("beforeprint",pdfTitle);
-$("expPdf").onclick=()=>{$("doc").innerHTML=build();pdfTitle();window.print()};
+$("expPdf").onclick=async()=>{try{$("status").textContent="PDF 生成中…";$("doc").innerHTML=build();pdfTitle();
+ await SoundIslandReportExport.downloadPdf(build(),reportName(),reportName()+".pdf");
+ $("status").textContent="PDF 已下載："+reportName()+".pdf"}catch(e){$("status").textContent="PDF 生成失敗（"+e.message+"），改開列印對話框存 PDF。";window.print()}};
+$("expDocx").onclick=async()=>{try{$("status").textContent="DOCX 生成中…";$("doc").innerHTML=build();
+ await SoundIslandReportExport.downloadDocx(build(),reportName(),reportName()+".docx");
+ $("status").textContent="DOCX 已下載："+reportName()+".docx（可再編輯）"}catch(e){$("status").textContent="DOCX 生成失敗："+e.message}};
+$("expPrint").onclick=()=>{$("doc").innerHTML=build();pdfTitle();window.print()};
 function collect(){return{venue:$("venue").value,project:$("project").value,purpose:$("purpose").value,date:$("date").value,who:$("who").value,gear:$("gear").value,desc:$("desc").value,rtBefore:rt("rtB"),rtAfter:rt("rtA"),c50b:num("c50b"),c50a:num("c50a"),c80b:num("c80b"),c80a:num("c80a")}}
 function apply(d){for(const k of["venue","project","purpose","date","who","gear","desc"])if(d[k]!=null)$(k).value=d[k];
  (d.rtBefore||[]).forEach((v,i)=>{if(v!=null)$("rtB"+i).value=v});(d.rtAfter||[]).forEach((v,i)=>{if(v!=null)$("rtA"+i).value=v});
