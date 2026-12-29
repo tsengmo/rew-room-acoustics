@@ -32,14 +32,14 @@ jobs:
         with: { distribution: 'temurin', java-version: '17' }
       - name: Capacitor build
         run: |
-          mkdir -p www && cp dashboard/index.html www/index.html && cp report.html www/report.html
+          mkdir -p www/assets && cp dashboard/index.html www/index.html && cp report.html www/report.html && cp assets/license.js www/assets/license.js && test -f www/report.html && test -f www/assets/license.js
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "REW Room Acoustics" tw.tsengmo.rewroomacoustics --web-dir=www
           npx cap add android
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android && ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../rew-room-acoustics-android.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../rew-room-acoustics-android.apk && unzip -l ../rew-room-acoustics-android.apk | grep -q 'assets/public/report.html' && unzip -l ../rew-room-acoustics-android.apk | grep -q 'assets/public/assets/license.js'
       - uses: actions/upload-artifact@v4
         with:
           name: apk
