@@ -13,12 +13,7 @@ window.SILicense={verify,isPro,trialDaysLeft,unlocked,
 const PRO_PAGES=['calibrate.html','lab.html','acom.html','sub.html','delay.html'];
 const page=location.pathname.split('/').pop();
 function banner(){
- const d=document.createElement('div');
- d.style.cssText='position:sticky;top:0;z-index:999;background:#111;color:#e8c476;padding:8px 14px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center';
- if(isPro())d.innerHTML='聲島專業版已啟用 ✓';
- else if(trialDaysLeft()>0)d.innerHTML=`專業版試用中，剩 ${trialDaysLeft()} 天 <button onclick="SILicense.activate(prompt('輸入授權碼 SI-XXXXXX-XXXXXX-XXXXXX'))">輸入授權碼</button>`;
- else d.innerHTML=`免費版：基本量測＋基本報告。專業版（AI校準/PEQ匯出/進階工具）EXE NT$1,490／APK NT$590 <button onclick="SILicense.startTrial()">免費試用14天</button> <button onclick="SILicense.activate(prompt('輸入授權碼 SI-XXXXXX-XXXXXX-XXXXXX'))">輸入授權碼</button>`;
- document.body.prepend(d);
+ // Top free/pro banner removed per owner request; gating logic kept hidden.
  if(PRO_PAGES.includes(page)&&!unlocked()){
   const o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px';
