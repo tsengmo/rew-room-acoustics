@@ -25,7 +25,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 <nav><span class="brand">聲島 SoundIsland</span><a href="index.html">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="report.html" class="on">測量報告</a><a href="tools.html">工具箱</a><a href="guide.html">使用指南</a></nav>
 <div class="wrap">
 <header style="padding:26px 0 8px"><h1>聲場測量報告產生器</h1>
-<p>量測完把參數填進來（或匯入量測 JSON），自動生成 RT60 殘響、語言清晰度 C50、音樂清晰度 C80 分析報告，含施工前後照片與對照圖，可匯出 HTML 或列印成 PDF。真實模式預設：未填數據不顯示假數據；示範數據需手動載入並明確標示。</p></header>
+<p>量測完把參數填進來（或匯入 REW .mdat / 量測 JSON），自動生成 RT60 殘響、語言清晰度 C50、音樂清晰度 C80 分析報告，含施工前後照片與對照圖，可匯出 HTML 或列印成 PDF。真實模式預設：未填數據不顯示假數據；示範數據需手動載入並明確標示。</p></header>
 
 <div class="noprint">
 <div class="card"><h2>1. 場域資訊</h2><div class="rgrid">
@@ -44,7 +44,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 </div></div>
 
 <div class="card"><h2>2. 量測參數</h2>
-<p>RT60 各倍頻程（秒），C50 / C80 平均值（dB）。可手填 REW 讀值，或匯入聲島量測 JSON 自動帶入。</p>
+<p>RT60 各倍頻程（秒），C50 / C80 平均值（dB）。可手填 REW 讀值，或匯入 REW .mdat（由脈衝響應自動計算 RT60/C50/C80）／聲島量測 JSON 自動帶入。</p>
 <div class="rgrid">
 <div><h3>施工前</h3><div class="mini" id="rtB"></div>
 <label>C50 語言清晰度 dB</label><input id="c50b" type="number" step="0.1">
@@ -53,7 +53,9 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 <label>C50 語言清晰度 dB</label><input id="c50a" type="number" step="0.1">
 <label>C80 音樂清晰度 dB</label><input id="c80a" type="number" step="0.1"></div>
 </div>
-<label>匯入量測 JSON（聲島 / REW 匯出）</label><input type="file" id="imp" accept=".json">
+<div class="rgrid"><div><label>匯入施工前 REW .mdat</label><input type="file" id="impB" accept=".mdat"></div>
+<div><label>匯入施工後 REW .mdat</label><input type="file" id="impA" accept=".mdat"></div></div>
+<label>匯入量測 JSON（聲島匯出）</label><input type="file" id="imp" accept=".json">
 <button class="alt" id="demo">載入示範數據（明正國小範例，非真實量測）</button>
 </div>
 
@@ -224,6 +226,140 @@ $("imp").onchange=e=>{const f0=e.target.files[0];if(!f0)return;f0.text().then(t=
  if(d.c50!=null)$("c50a").value=d.c50;if(d.c80!=null)$("c80a").value=d.c80;
  $("status").textContent=got?`已匯入 ${got} 個頻段 RT60 到「施工後」，請確認後生成報告。`:"JSON 裡找不到 RT60 頻段數據，請手填。";
  }catch(err){$("status").textContent="JSON 解析失敗，請確認檔案格式。"}})};
+/*MDAT-START*/
+// REW .mdat = Java serialization stream containing MeasData with impulse response (irData).
+// Pure JS structural parser (no Java execution) + octave-band RT60 (Schroeder T20) / C50 / C80 from IR.
+function parseMdat(buf){
+ const d=new DataView(buf),u8=new Uint8Array(buf);let i=0;const handles=[];
+ if(u8[0]!==0xac||u8[1]!==0xed)throw new Error("不是 REW .mdat 格式（缺少 Java 序列化標頭）");
+ i=4;
+ const dec=new TextDecoder("utf-8");
+ const U1=()=>u8[i++],U2=()=>{const v=d.getUint16(i);i+=2;return v},U4=()=>{const v=d.getUint32(i);i+=4;return v};
+ const utf=()=>{const n=U2(),s=dec.decode(u8.subarray(i,i+n));i+=n;return s};
+ const newH=o=>{handles.push(o);return o};
+ function annotation(){const out=[];while(true){const v=content();if(v&&v.__end)break;out.push(v)}return out}
+ function classdesc(){
+  const name=utf();i+=8;const cd={name,fields:[]};newH(cd);
+  cd.flags=U1();const nf=U2();
+  for(let k=0;k<nf;k++){const t=String.fromCharCode(U1()),fn=utf();let sig=null;if(t==="L"||t==="[")sig=content();cd.fields.push([t,fn,sig])}
+  annotation();cd.super=content();return cd}
+ function prim(t){
+  switch(t){case"Z":return !!U1();case"B":{const v=d.getInt8(i);i+=1;return v}case"C":return U2();
+   case"S":{const v=d.getInt16(i);i+=2;return v}case"I":{const v=d.getInt32(i);i+=4;return v}
+   case"J":{const v=Number(d.getBigInt64(i));i+=8;return v}
+   case"F":{const v=d.getFloat32(i);i+=4;return v}case"D":{const v=d.getFloat64(i);i+=8;return v}}
+  throw new Error("未知欄位型別 "+t)}
+ function obj(){
+  const cd=content(),o={__class:cd.name};newH(o);
+  const hier=[];for(let c=cd;c;c=c.super)hier.unshift(c);
+  for(const c of hier){const f={};
+   for(const[t,fn]of c.fields)f[fn]="ZBCSIJFD".includes(t)?prim(t):content();
+   if(c.flags&1)f.__ann=annotation();
+   o[c.name]=f}
+  return o}
+ function arr(){
+  const cd=content(),n=d.getInt32(i);i+=4;const a={__array:cd.name,len:n};newH(a);
+  const t=cd.name[1];
+  if("ZBCSIJFD".includes(t)){
+   const sz={Z:1,B:1,C:2,S:2,I:4,J:8,F:4,D:8}[t];
+   if(t==="F"){a.data=new Float32Array(n);for(let k=0;k<n;k++)a.data[k]=d.getFloat32(i+k*4)}
+   else if(t==="D"){a.data=new Float64Array(n);for(let k=0;k<n;k++)a.data[k]=d.getFloat64(i+k*8)}
+   else{a.data=new Array(n);for(let k=0;k<n;k++){const save=i;i+=k*sz;a.data[k]=prim(t);i=save}}
+   i+=sz*n;
+  }else{a.data=[];for(let k=0;k<n;k++)a.data.push(content())}
+  return a}
+ function content(){
+  const tc=U1();
+  switch(tc){
+   case 0x70:return null;
+   case 0x71:return handles[U4()-0x7e0000];
+   case 0x74:{const s=utf();return newH(s)}
+   case 0x7c:{const n=Number(d.getBigUint64(i));i+=8;const s=dec.decode(u8.subarray(i,i+n));i+=n;return newH(s)}
+   case 0x77:{const n=U1();i+=n;return{__block:true}}
+   case 0x7a:{const n=U4();i+=n;return{__block:true}}
+   case 0x78:return{__end:true};
+   case 0x79:handles.length=0;return{__reset:true};
+   case 0x72:return classdesc();
+   case 0x7d:{const n=U4();for(let k=0;k<n;k++)utf();const cd={name:"proxy",fields:[],flags:0};newH(cd);annotation();cd.super=content();return cd}
+   case 0x73:return obj();
+   case 0x75:return arr();
+   case 0x76:{const cd=content();newH(cd);return{__classObj:cd}}
+   case 0x7e:{const cd=content(),o={__enum:cd.name};newH(o);o.name=content();return o}
+   default:throw new Error("無法解析 .mdat（未知標記 0x"+tc.toString(16)+" @"+(i-1)+"），請改用 REW 匯出文字/JSON 或手填參數")}}
+ const meas=[];
+ while(i<u8.length){const v=content();
+  if(v&&v.__class==="roomeqwizard.MeasData")meas.push(v)}
+ if(!meas.length)throw new Error(".mdat 裡找不到量測資料（MeasData），請確認是 REW 量測檔");
+ return meas}
+function fft(re,im,inverse){
+ const n=re.length;
+ for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;
+  if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const ang=(inverse?2:-2)*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+  for(let i=0;i<n;i+=len){let cwr=1,cwi=0;
+   for(let k=0;k<len/2;k++){const a=i+k,b=i+k+len/2;
+    const vr=re[b]*cwr-im[b]*cwi,vi=re[b]*cwi+im[b]*cwr;
+    re[b]=re[a]-vr;im[b]=im[a]-vi;re[a]+=vr;im[a]+=vi;
+    const t=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=t}}}
+ if(inverse)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+function mdatAnalyze(measList,bands){
+ // pick first measurement with IR; report how many in file
+ let m=null,md=null,sd=null;
+ for(const cand of measList){const f=cand["roomeqwizard.MeasData"];
+  const ir=f&&f.irData&&f.irData["roomeqwizard.IRData"];
+  const s=ir&&ir.ir&&ir.ir["roomeqwizard.SampledData"];
+  if(s&&(s.unfilt||s.data)){m=cand;md=f;sd=s;break}}
+ if(!m)throw new Error(".mdat 量測裡沒有脈衝響應（IR），無法計算 RT60/C50/C80，請在 REW 重新量測或手填");
+ const sr=md.sampleRate||48000;
+ const raw=(sd.unfilt||sd.data).data;
+ const peak=(typeof sd.absMaxIndex==="number")?sd.absMaxIndex:0;
+ const x=Array.from(raw.slice(peak)); // from direct-sound peak
+ if(x.length<sr*0.2)throw new Error(".mdat 脈衝響應太短，無法計算");
+ let N=1;while(N<x.length*2)N<<=1;
+ const re=new Float64Array(N),im=new Float64Array(N);
+ re.set(x);fft(re,im,false);
+ const startF=md.startFreq||0,endF=md.endFreq||sr/2;
+ const rt=[],c50s=[],c80s=[],skipped=[];
+ for(const c of bands){
+  if(c<startF||c>endF*1.05){rt.push(null);skipped.push(c);continue}
+  const fr=new Float64Array(N),fi=new Float64Array(N);
+  for(let k=0;k<=N/2;k++){const f=k*sr/N;if(f<=0)continue;
+   let msk=Math.min(1,Math.max(0,1.5-Math.abs(Math.log2(f/c))*2));
+   msk=0.5-0.5*Math.cos(Math.PI*msk);
+   fr[k]=re[k]*msk;fi[k]=im[k]*msk;
+   if(k>0&&k<N/2){fr[N-k]=re[N-k]*msk;fi[N-k]=im[N-k]*msk}}
+  fft(fr,fi,true);
+  const y=fr.subarray(0,x.length);
+  // Schroeder decay + T20 regression (-5..-25 dB), fallbacks for short decay
+  const sch=new Float64Array(y.length);let acc=0;
+  for(let k=y.length-1;k>=0;k--){acc+=y[k]*y[k];sch[k]=acc}
+  const db=Array.from(sch,v=>10*Math.log10(v/sch[0]+1e-18));
+  let val=null;
+  for(const[lo,hi]of[[-5,-25],[-5,-20],[-5,-15],[0,-10]]){
+   let n=0,sx=0,sy=0,sxx=0,sxy=0;
+   for(let k=0;k<db.length;k++){if(db[k]<=lo&&db[k]>=hi){const t=k/sr;n++;sx+=t;sy+=db[k];sxx+=t*t;sxy+=t*db[k]}}
+   if(n>50){const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx);if(slope<0){val=-60/slope;break}}}
+  rt.push(val!=null&&val>0&&val<20?Math.round(val*1000)/1000:null);
+  for(const[ms,arr]of[[50,c50s],[80,c80s]]){
+   const cut=Math.floor(sr*ms/1000);let e1=0,e2=0;
+   for(let k=0;k<y.length;k++){if(k<cut)e1+=y[k]*y[k];else e2+=y[k]*y[k]}
+   if(e1>0&&e2>0)arr.push(10*Math.log10(e1/e2))}}
+ const mean=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*100)/100:null;
+ return{name:md.shortDesc||"",count:measList.length,sr,startF,endF,rt,c50:mean(c50s),c80:mean(c80s),skipped}}
+/*MDAT-END*/
+
+function impMdat(id,prefix,c50id,c80id,label){
+ $(id).onchange=e=>{const f0=e.target.files[0];if(!f0)return;
+  $("status").textContent="解析 "+f0.name+" 中…";
+  f0.arrayBuffer().then(buf=>{try{
+   const r=mdatAnalyze(parseMdat(buf),BANDS);let got=0;
+   r.rt.forEach((v,i2)=>{if(v!=null){$(prefix+i2).value=v;got++}});
+   if(r.c50!=null)$(c50id).value=r.c50;
+   if(r.c80!=null)$(c80id).value=r.c80;
+   $("status").textContent=`已匯入${label} .mdat「${r.name||f0.name}」${r.count>1?`（檔內 ${r.count} 筆量測，取第一筆有 IR 者）`:""}：${got} 個頻段 RT60、C50 ${r.c50} dB、C80 ${r.c80} dB（由脈衝響應計算，掃頻 ${Math.round(r.startF)}–${Math.round(r.endF)} Hz${r.skipped.length?"，"+r.skipped.join("/")+"Hz 超出掃頻範圍未填":""}），請確認後生成報告。`;
+  }catch(err){$("status").textContent="匯入失敗："+err.message}}).catch(err=>{$("status").textContent="讀取檔案失敗："+err.message})}}
+impMdat("impB","rtB","c50b","c80b","施工前");
+impMdat("impA","rtA","c50a","c80a","施工後");
 $("demo").onclick=()=>{apply({venue:"明正國小地下室",project:"吸音工程",purpose:"multi",gear:"REW 量測",desc:"水泥地板與平整天花板；施工安裝天花板懸吊式吸音板及牆面格柵",rtBefore:[3.3,3.1,2.9,2.7,2.5,2.5],rtAfter:[1.5,1.4,1.2,1.0,0.9,0.8],c50b:-2,c50a:6.5,c80b:-3,c80a:3.2});
  $("status").textContent="已載入示範數據（明正國小範例，非真實量測），按生成報告看效果。";$("gen").click()};
 </script>
