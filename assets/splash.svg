@@ -12,7 +12,7 @@
     </linearGradient>
   </defs>
   <rect width="2732" height="2732" fill="url(#bg)"/>
-  <g transform="translate(854 560)">
+  <g transform="translate(854 464)">
     <path d="M232 618 A300 300 0 0 1 792 618" fill="none" stroke="#d4af37" stroke-opacity=".38" stroke-width="20" stroke-linecap="round"/>
     <path d="M300 640 A232 232 0 0 1 724 640" fill="none" stroke="#d4af37" stroke-opacity=".62" stroke-width="22" stroke-linecap="round"/>
     <g fill="url(#gold)">
@@ -29,7 +29,7 @@
     <path d="M300 756 H724" stroke="#c9a227" stroke-opacity=".55" stroke-width="18" stroke-linecap="round"/>
     <path d="M408 816 H616" stroke="#c9a227" stroke-opacity=".32" stroke-width="14" stroke-linecap="round"/>
   </g>
-  <text x="1366" y="1760" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="300" font-weight="600" letter-spacing="90" fill="#f3ecdb">聲島</text>
-  <text x="1366" y="1985" text-anchor="middle" font-family="Arial,sans-serif" font-size="118" font-weight="700" letter-spacing="42" fill="url(#gold)">SOUND ISLAND</text>
-  <text x="1366" y="2160" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="76" letter-spacing="26" fill="#a79c86">台灣聲學量測與自動校準</text>
+  <text x="1411" y="1664" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="300" font-weight="600" letter-spacing="90" fill="#f3ecdb">聲島</text>
+  <text x="1387" y="1889" text-anchor="middle" font-family="Arial,sans-serif" font-size="118" font-weight="700" letter-spacing="42" fill="url(#gold)">SOUND ISLAND</text>
+  <text x="1379" y="2064" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="76" letter-spacing="26" fill="#a79c86">台灣聲學量測與自動校準</text>
 </svg>
