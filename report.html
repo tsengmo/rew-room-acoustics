@@ -210,10 +210,12 @@ function build(){
  <h3>🔍 總結</h3>
  <p>${venue}施工前平均 RT60 約 ${f(bAvg)} 秒，迴音干擾嚴重；經${proj}後降至約 ${f(aAvg)} 秒${imp!=null?`，整體改善 ${f(imp)} 秒`:""}，中頻段改善最明顯。對照聲學標準，改善後數值${inRef?`已落入${pname}理想區間`:"接近建議區間"}，C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB，兼具語言溝通清晰度與自然音樂表現，轉化為高品質多功能場域。</p>
  <p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
-$("gen").onclick=()=>{$("doc").innerHTML=build();$("status").textContent="報告已生成，可匯出 HTML 或列印 PDF。";$("doc").scrollIntoView({behavior:"smooth"})};
+$("gen").onclick=()=>{$("doc").innerHTML=build();document.title=(($("venue").value||"").trim()||"未命名場域")+"測量報告";$("status").textContent="報告已生成，可匯出 HTML 或列印 PDF。";$("doc").scrollIntoView({behavior:"smooth"})};
 $("expHtml").onclick=()=>{const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>聲場測量報告</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:900px;margin:auto;padding:40px;line-height:1.9;color:#222}h1{text-align:center}h2{border-bottom:2px solid #c9a227}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:center}th{background:#f3ecd8}img{max-width:100%}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.meta{text-align:center;color:#555}@media print{body{padding:0}}</style></head><body>${build()}</body></html>`;
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=($("venue").value||"聲場")+"測量報告.html";a.click()};
-$("expPdf").onclick=()=>{$("doc").innerHTML=build();window.print()};
+const pdfTitle=()=>{document.title=(($("venue").value||"").trim()||"未命名場域")+"測量報告"};
+window.addEventListener("beforeprint",pdfTitle);
+$("expPdf").onclick=()=>{$("doc").innerHTML=build();pdfTitle();window.print()};
 function collect(){return{venue:$("venue").value,project:$("project").value,purpose:$("purpose").value,date:$("date").value,who:$("who").value,gear:$("gear").value,desc:$("desc").value,rtBefore:rt("rtB"),rtAfter:rt("rtA"),c50b:num("c50b"),c50a:num("c50a"),c80b:num("c80b"),c80a:num("c80a")}}
 function apply(d){for(const k of["venue","project","purpose","date","who","gear","desc"])if(d[k]!=null)$(k).value=d[k];
  (d.rtBefore||[]).forEach((v,i)=>{if(v!=null)$("rtB"+i).value=v});(d.rtAfter||[]).forEach((v,i)=>{if(v!=null)$("rtA"+i).value=v});
