@@ -4,15 +4,15 @@
 
 > Logo：黑金島嶼由 EQ 頻響柱組成，聲波漣漪環繞、岸線在下；`assets/logo.svg` 為圖示原檔，`assets/logo-mark.svg` 為透明標誌，`assets/splash.svg` 為啟動畫面。Web favicon／主頁／開機 splash、EXE 圖示與 APK 圖示／splash 皆由同一原檔產生。
 
-## ⬇ 下載（最新版 v1.5.2）
+## ⬇ 下載（最新版 v1.5.3）
 
-- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.2/rew-room-acoustics-win-x64.exe)
-- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.2/rew-room-acoustics-android.apk)
-- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.2/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
+- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.3/rew-room-acoustics-win-x64.exe)
+- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.3/rew-room-acoustics-android.apk)
+- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.3/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
 - **全部版本**：https://github.com/tsengmo/rew-room-acoustics/releases
 - **網頁版直接用**：https://tsengmo.github.io/rew-room-acoustics/ （報告產生器：https://tsengmo.github.io/rew-room-acoustics/report.html ）
 
-v1.5.2：AI 自動校準、PEQ 匯出、lab/acom/sub/delay 進階工具與測量報告。v1.4.0 報告產生器支援施工前／施工後 REW `.mdat` 分開匯入，自動計算 RT60/C50/C80，自動產生 RT60 Decay 瀑布圖，RT60 各頻段改 XY 散布圖，PDF 預設檔名為「{地點}測量報告」。
+v1.5.3：AI 自動校準、PEQ 匯出、lab/acom/sub/delay 進階工具與測量報告。v1.4.0 報告產生器支援施工前／施工後 REW `.mdat` 分開匯入，自動計算 RT60/C50/C80，自動產生 RT60 Decay 瀑布圖，RT60 各頻段改 XY 散布圖，PDF 預設檔名為「{地點}測量報告」。
 
 聲島 SoundIsland 是瀏覽器直接跑的台灣聲學量測與自動校準工具（量測概念參考 REW / Room EQ Wizard）：掃頻量測、頻率響應、RT60/EDT、瀑布圖、PEQ 建議。
 
