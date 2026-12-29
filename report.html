@@ -79,7 +79,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 <script>
 const $=id=>document.getElementById(id), BANDS=[125,250,500,1000,2000,4000];
 const REF={multi:[1.0,1.4,"多功能廳"],class:[0.6,0.8,"教室"],meet:[0.4,0.6,"會議室"],lecture:[0.6,0.8,"演講廳"],theater:[0.8,1.2,"劇院"],concert:[1.8,2.2,"古典音樂廳"],opera:[1.4,1.6,"歌劇院"],cinema:[0.8,1.0,"電影院"],studio:[0.2,0.4,"錄音室"]};
-let photoB="",photoA="";
+let photoB="",photoA="",wfB=null,wfA=null;
 for(const p of["rtB","rtA"])$(p).innerHTML=BANDS.map((b,i)=>`<div><label>${b>=1000?b/1000+"k":b}Hz</label><input id="${p}${i}" type="number" step="0.01" min="0"></div>`).join("");
 $("date").value=new Date().toISOString().slice(0,10);
 const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
@@ -153,6 +153,36 @@ function improve(before,after){
    if(before[i]){x.font="12px sans-serif";x.fillStyle="#555";x.fillText("↓"+Math.round(v/before[i]*100)+"%",cx-16,B+42)}}
   x.fillStyle="#333";x.font="14px sans-serif";x.fillText(b>=1000?b/1000+" kHz":b+" Hz",cx-24,B+22)});
  return c.toDataURL("image/png")}
+
+function wfColor(v){ // v 0..1 level
+ const stops=[[0,[20,80,160]],[.35,[20,170,90]],[.55,[160,200,40]],[.75,[245,190,30]],[.9,[235,100,25]],[1,[200,30,20]]];
+ for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){const[a,ca]=stops[i-1],[b,cb]=stops[i],t=(v-a)/(b-a);
+  return `rgb(${ca.map((c,k)=>Math.round(c+(cb[k]-c)*t)).join(",")})`}return "rgb(200,30,20)"}
+function waterfall(wf,title){
+ const c=document.createElement("canvas");c.width=940;c.height=540;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,940,540);x.fillStyle="#222";x.font="bold 17px sans-serif";x.fillText(title,70,34);
+ x.font="12px sans-serif";x.fillStyle="#555";x.fillText("由 REW .mdat 脈衝響應計算 · 頻率 × 時間衰減 × 相對聲壓級",70,54);
+ if(!wf)return c.toDataURL("image/png");
+ const F=wf.freqs.length,T=wf.times.length,L=90,R=760,B=470,depthX=110,depthY=70,H=300;
+ const px=(fi,ti)=>L+(R-L)*fi/(F-1)+depthX*ti/(T-1);
+ const py=(fi,ti)=>{const v=Math.max(0,Math.min(1,(wf.db[ti][fi]+60)/60));return B-v*H-depthY*ti/(T-1)};
+ // grid back plane
+ x.strokeStyle="#ddd";x.lineWidth=1;
+ for(let g=0;g<=6;g++){const y=B-H*g/6;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.lineTo(R+depthX,y-depthY);x.stroke();
+  x.fillStyle="#333";x.font="12px sans-serif";x.fillText((g*10-60)+" dB",34,y+4)}
+ // surface back to front
+ for(let ti=T-2;ti>=0;ti--)for(let fi=0;fi<F-1;fi++){
+  const v=Math.max(0,Math.min(1,((wf.db[ti][fi]+wf.db[ti][fi+1])/2+60)/60));
+  x.fillStyle=wfColor(v);x.strokeStyle="rgba(0,0,0,.18)";x.beginPath();
+  x.moveTo(px(fi,ti),py(fi,ti));x.lineTo(px(fi+1,ti),py(fi+1,ti));
+  x.lineTo(px(fi+1,ti+1),py(fi+1,ti+1));x.lineTo(px(fi,ti+1),py(fi,ti+1));x.closePath();x.fill();x.stroke()}
+ x.fillStyle="#222";x.font="13px sans-serif";
+ [250,500,1000,2000,4000].forEach(f=>{let fi=0,bd=1e9;wf.freqs.forEach((v,i)=>{if(Math.abs(Math.log2(v/f))<bd){bd=Math.abs(Math.log2(v/f));fi=i}});
+  x.fillText(f>=1000?f/1000+"k":f,px(fi,0)-10,B+24)});
+ x.fillText("Hz",R+depthX-20,B+24);
+ x.fillText("0 ms",R+18,B-6);x.fillText(Math.round(wf.times[T-1]*1000)+" ms",R+depthX-6,B-depthY-8);
+ x.fillText("時間 →",R+34,B-depthY/2);
+ return c.toDataURL("image/png")}
 function build(){
  const venue=$("venue").value||"未命名場域",proj=$("project").value||"聲場改善工程";
  const [lo,hi,pname]=REF[$("purpose").value];
@@ -195,6 +225,9 @@ function build(){
  <tr><th>平均</th><th>${f(bAvg)}</th><th>${f(aAvg)}</th><th>${f(imp)}</th></tr></table>
  <img src="${chart(b,a,lo,hi)}" alt="倍頻程 RT60 柱狀圖">
  <img src="${decay(b,a)}" alt="RT60 衰減曲線">
+ ${wfB?`<img src="${waterfall(wfB,"施工前 RT60 Decay 瀑布圖")}" alt="施工前 RT60 Decay 瀑布圖">`:""}
+ ${wfA?`<img src="${waterfall(wfA,"施工後 RT60 Decay 瀑布圖")}" alt="施工後 RT60 Decay 瀑布圖">`:""}
+ ${(!wfB&&!wfA)?"<p>（匯入施工前／後 REW .mdat 後，報告會自動產生 RT60 Decay 瀑布圖）</p>":""}
  <img src="${improve(b,a)}" alt="施工前後改善量">
  <img src="${clarity(c50b,c50a,c80b,c80a)}" alt="C50 C80 清晰度圖">
  <table><tr><th>參數</th><th>施工前</th><th>施工後</th><th>評價</th></tr>
@@ -347,21 +380,34 @@ function mdatAnalyze(measList,bands){
    for(let k=0;k<y.length;k++){if(k<cut)e1+=y[k]*y[k];else e2+=y[k]*y[k]}
    if(e1>0&&e2>0)arr.push(10*Math.log10(e1/e2))}}
  const mean=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*100)/100:null;
- return{name:md.shortDesc||"",count:measList.length,sr,startF,endF,rt,c50:mean(c50s),c80:mean(c80s),skipped}}
+ // Waterfall: STFT of IR, log freq 200Hz-4kHz, relative dB
+ const wf=(()=>{const win=4096,hop=Math.max(512,Math.floor(sr*0.025)),maxT=Math.min(x.length,sr*2);
+  const freqs=[];for(let k=0;k<56;k++)freqs.push(200*Math.pow(20,k/55));
+  const times=[],db=[];let peakDb=-1e9;const rows=[];
+  for(let start=0;start+win<=maxT;start+=hop){
+   const fr=new Float64Array(win),fi=new Float64Array(win);
+   for(let k=0;k<win;k++){const w=0.5-0.5*Math.cos(2*Math.PI*k/(win-1));fr[k]=x[start+k]*w}
+   fft(fr,fi,false);const row=freqs.map(f=>{const bin=Math.max(1,Math.round(f*win/sr));
+    let e=0;for(let b=Math.max(1,bin-2);b<=bin+2;b++)e+=fr[b]*fr[b]+fi[b]*fi[b];
+    const v=10*Math.log10(e+1e-18);if(v>peakDb)peakDb=v;return v});
+   rows.push(row);times.push(start/sr)}
+  for(const row of rows)db.push(row.map(v=>Math.max(-60,v-peakDb)));
+  return{freqs,times,db}})();
+ return{name:md.shortDesc||"",count:measList.length,sr,startF,endF,rt,c50:mean(c50s),c80:mean(c80s),skipped,wf}}
 /*MDAT-END*/
 
-function impMdat(id,prefix,c50id,c80id,label){
+function impMdat(id,prefix,c50id,c80id,label,setWf){
  $(id).onchange=e=>{const f0=e.target.files[0];if(!f0)return;
   $("status").textContent="解析 "+f0.name+" 中…";
   f0.arrayBuffer().then(buf=>{try{
    const r=mdatAnalyze(parseMdat(buf),BANDS);let got=0;
    r.rt.forEach((v,i2)=>{if(v!=null){$(prefix+i2).value=v;got++}});
    if(r.c50!=null)$(c50id).value=r.c50;
-   if(r.c80!=null)$(c80id).value=r.c80;
+   if(r.c80!=null)$(c80id).value=r.c80;if(setWf)setWf(r.wf);
    $("status").textContent=`已匯入${label} .mdat「${r.name||f0.name}」${r.count>1?`（檔內 ${r.count} 筆量測，取第一筆有 IR 者）`:""}：${got} 個頻段 RT60、C50 ${r.c50} dB、C80 ${r.c80} dB（由脈衝響應計算，掃頻 ${Math.round(r.startF)}–${Math.round(r.endF)} Hz${r.skipped.length?"，"+r.skipped.join("/")+"Hz 超出掃頻範圍未填":""}），請確認後生成報告。`;
   }catch(err){$("status").textContent="匯入失敗："+err.message}}).catch(err=>{$("status").textContent="讀取檔案失敗："+err.message})}}
-impMdat("impB","rtB","c50b","c80b","施工前");
-impMdat("impA","rtA","c50a","c80a","施工後");
+impMdat("impB","rtB","c50b","c80b","施工前",v=>wfB=v);
+impMdat("impA","rtA","c50a","c80a","施工後",v=>wfA=v);
 $("demo").onclick=()=>{apply({venue:"明正國小地下室",project:"吸音工程",purpose:"multi",gear:"REW 量測",desc:"水泥地板與平整天花板；施工安裝天花板懸吊式吸音板及牆面格柵",rtBefore:[3.3,3.1,2.9,2.7,2.5,2.5],rtAfter:[1.5,1.4,1.2,1.0,0.9,0.8],c50b:-2,c50a:6.5,c80b:-3,c80a:3.2});
  $("status").textContent="已載入示範數據（明正國小範例，非真實量測），按生成報告看效果。";$("gen").click()};
 </script>
