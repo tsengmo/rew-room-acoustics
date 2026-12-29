@@ -1,14 +1,14 @@
 # 聲島 SoundIsland — 台灣聲學量測與自動校準
 
-## ⬇ 下載（最新版 v1.3.0）
+## ⬇ 下載（最新版 v1.4.0）
 
-- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.3.0/rew-room-acoustics-win-x64.exe)
-- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.3.0/rew-room-acoustics-android.apk)
-- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.3.0/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
+- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.4.0/rew-room-acoustics-win-x64.exe)
+- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.4.0/rew-room-acoustics-android.apk)
+- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.4.0/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
 - **全部版本**：https://github.com/tsengmo/rew-room-acoustics/releases
 - **網頁版直接用**：https://tsengmo.github.io/rew-room-acoustics/ （報告產生器：https://tsengmo.github.io/rew-room-acoustics/report.html ）
 
-v1.3.0 新增：聲場測量報告產生器 — RT60/C50/C80 參數文件與量測報告自動生成，含場域資訊、施工前後照片、對照圖、參考值表、自動分析文字，匯出 HTML / 列印 PDF。
+v1.4.0 新增：報告產生器支援施工前／施工後 REW `.mdat` 分開匯入，自動計算 RT60/C50/C80，自動產生 RT60 Decay 瀑布圖，RT60 各頻段改 XY 散布圖，PDF 預設檔名為「{地點}測量報告」，報告文字與章節完整化。
 
 聲島 SoundIsland 是瀏覽器直接跑的台灣聲學量測與自動校準工具（量測概念參考 REW / Room EQ Wizard）：掃頻量測、頻率響應、RT60/EDT、瀑布圖、PEQ 建議。
 
@@ -21,7 +21,7 @@ v1.3.0 新增：聲場測量報告產生器 — RT60/C50/C80 參數文件與量�
 - `dashboard/index.html` 量測主頁（掃頻/頻響/RT60/瀑布/相位/PEQ）
 - `player.html` 播放端、`receiver.html` 接收端（雙裝置）
 - `calc.html` 房間模態、`delay.html` 延時、`sub.html` 超低音
-- `report.html` 聲場測量報告產生器（RT60/C50/C80、施工前後照片與對照圖、自動分析文字、匯出 HTML/列印 PDF）
+- `report.html` 聲場測量報告產生器（施工前後 REW `.mdat` 匯入、RT60/C50/C80、Decay 瀑布圖、XY 散布圖、施工前後照片、自動分析文字、匯出 HTML/列印 PDF）
 - `tools.html` 工具箱、`guide.html` 使用指南、`deploy.html` 部署指南
 - 共用 `assets/style.css`、`assets/app.js` 與導覽列；真實模式預設不變
 
