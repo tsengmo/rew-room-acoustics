@@ -6,7 +6,7 @@ on:
     inputs:
       tag:
         description: 'Release tag'
-        default: 'v1.5.3'
+        default: 'v1.5.4'
 permissions:
   contents: write
 jobs:
@@ -52,6 +52,7 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[0-9.]+\"/versionName \"$VER\"/" android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
           grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep RECORD_AUDIO android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../rew-room-acoustics-android.apk && cd ..
           unzip -l rew-room-acoustics-android.apk | grep -E "assets/public/(index.html|dashboard/index.html|report.html|assets/(style.css|app.js|pro.js|license.js|report-export.js|logo.svg))"
