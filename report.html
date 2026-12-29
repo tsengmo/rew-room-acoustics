@@ -159,29 +159,49 @@ function wfColor(v){ // v 0..1 level
  for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){const[a,ca]=stops[i-1],[b,cb]=stops[i],t=(v-a)/(b-a);
   return `rgb(${ca.map((c,k)=>Math.round(c+(cb[k]-c)*t)).join(",")})`}return "rgb(200,30,20)"}
 function waterfall(wf,title){
- const c=document.createElement("canvas");c.width=940;c.height=540;const x=c.getContext("2d");
- x.fillStyle="#fff";x.fillRect(0,0,940,540);x.fillStyle="#222";x.font="bold 17px sans-serif";x.fillText(title,70,34);
- x.font="12px sans-serif";x.fillStyle="#555";x.fillText("由 REW .mdat 脈衝響應計算 · 頻率 × 時間衰減 × 相對聲壓級",70,54);
+ const c=document.createElement("canvas");c.width=980;c.height=560;const x=c.getContext("2d");
+ x.fillStyle="#f4f4f6";x.fillRect(0,0,980,560);
+ x.fillStyle="#222";x.font="bold 17px sans-serif";x.fillText(title,60,32);
  if(!wf)return c.toDataURL("image/png");
- const F=wf.freqs.length,T=wf.times.length,L=90,R=760,B=470,depthX=110,depthY=70,H=300;
+ const F=wf.freqs.length,T=wf.times.length;
+ const SPLmax=95,SPLmin=40; // SPL-like axis: 0dB rel = 95 dB
+ const L=95,R=745,B=478,depthX=150,depthY=86,H=340;
+ const lvl=(ti,fi)=>Math.max(0,Math.min(1,(wf.db[ti][fi]+(SPLmax-SPLmin))/(SPLmax-SPLmin)));
  const px=(fi,ti)=>L+(R-L)*fi/(F-1)+depthX*ti/(T-1);
- const py=(fi,ti)=>{const v=Math.max(0,Math.min(1,(wf.db[ti][fi]+60)/60));return B-v*H-depthY*ti/(T-1)};
- // grid back plane
- x.strokeStyle="#ddd";x.lineWidth=1;
- for(let g=0;g<=6;g++){const y=B-H*g/6;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.lineTo(R+depthX,y-depthY);x.stroke();
-  x.fillStyle="#333";x.font="12px sans-serif";x.fillText((g*10-60)+" dB",34,y+4)}
- // surface back to front
+ const py=(fi,ti)=>B-lvl(ti,fi)*H-depthY*ti/(T-1);
+ // header like REW
+ x.font="12px monospace";x.fillStyle="#333";
+ x.fillText(`${Math.round(wf.times[T-1]*1000)} ms range, ${wf.winMs||170} ms window, ${wf.hopMs||12} ms steps, t = ${Math.round(wf.times[T-1]*1000)} ms`,L,56);
+ // grid planes: SPL horizontal + freq verticals + time depth
+ x.strokeStyle="#c9c9d1";x.lineWidth=1;x.font="12px sans-serif";
+ for(let spl=SPLmin;spl<=SPLmax;spl+=5){const y=B-H*(spl-SPLmin)/(SPLmax-SPLmin);
+  x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.lineTo(R+depthX,y-depthY);x.stroke();
+  x.fillStyle="#222";x.fillText(spl,L-34,y+4)}
+ x.fillStyle="#222";x.font="bold 13px sans-serif";x.fillText("SPL",L-38,B-H-14);
+ [250,300,400,500,600,700,800,900,1000,1500,2000,2500].forEach(f=>{
+  let fi=0,bd=1e9;wf.freqs.forEach((v,i)=>{if(Math.abs(Math.log2(v/f))<bd){bd=Math.abs(Math.log2(v/f));fi=i}});
+  const gx=px(fi,0);x.strokeStyle="#d5d5dc";x.beginPath();x.moveTo(gx,B);x.lineTo(gx,B-H);x.stroke();
+  x.fillStyle="#222";x.font="12px sans-serif";x.fillText(f>=1000?(f/1000).toFixed(f%1000?1:0)+"k":f,gx-12,B+22)});
+ x.fillText("Hz",R+depthX-24,B+22);
+ // time axis right: ms labels along depth + seconds
+ const tmaxMs=wf.times[T-1]*1000;
+ for(let ms=0;ms<=tmaxMs;ms+=240){const ti=Math.min(T-1,Math.round(ms/1000/(wf.times[1]-wf.times[0]||0.012)));
+  const gx=px(F-1,ti),gy=B-depthY*ti/(T-1);
+  x.strokeStyle="#c9c9d1";x.beginPath();x.moveTo(gx,B-H*(0)-depthY*ti/(T-1));x.lineTo(gx,gy);x.stroke();
+  x.fillStyle="#222";x.font="11px sans-serif";x.fillText(ms.toLocaleString(),gx+6,gy+4);
+  x.fillText((ms/1000).toFixed(ms%1000?2:1).replace(/0$/,""),R+depthX+34,B-H*0-depthY*ti/(T-1)+4)}
+ x.font="bold 13px sans-serif";x.fillText("s",R+depthX+40,B-H-depthY+6);
+ x.fillText("時間 ms →",R+30,B+22);
+ // smooth surface back to front, thin contour lines
  for(let ti=T-2;ti>=0;ti--)for(let fi=0;fi<F-1;fi++){
-  const v=Math.max(0,Math.min(1,((wf.db[ti][fi]+wf.db[ti][fi+1])/2+60)/60));
-  x.fillStyle=wfColor(v);x.strokeStyle="rgba(0,0,0,.18)";x.beginPath();
+  const v=(lvl(ti,fi)+lvl(ti,fi+1)+lvl(ti+1,fi))/3;
+  x.fillStyle=wfColor(v);x.strokeStyle="rgba(0,0,0,.10)";x.lineWidth=.5;x.beginPath();
   x.moveTo(px(fi,ti),py(fi,ti));x.lineTo(px(fi+1,ti),py(fi+1,ti));
   x.lineTo(px(fi+1,ti+1),py(fi+1,ti+1));x.lineTo(px(fi,ti+1),py(fi,ti+1));x.closePath();x.fill();x.stroke()}
- x.fillStyle="#222";x.font="13px sans-serif";
- [250,500,1000,2000,4000].forEach(f=>{let fi=0,bd=1e9;wf.freqs.forEach((v,i)=>{if(Math.abs(Math.log2(v/f))<bd){bd=Math.abs(Math.log2(v/f));fi=i}});
-  x.fillText(f>=1000?f/1000+"k":f,px(fi,0)-10,B+24)});
- x.fillText("Hz",R+depthX-20,B+24);
- x.fillText("0 ms",R+18,B-6);x.fillText(Math.round(wf.times[T-1]*1000)+" ms",R+depthX-6,B-depthY-8);
- x.fillText("時間 →",R+34,B-depthY/2);
+ // front edge outline
+ x.strokeStyle="rgba(0,0,0,.45)";x.lineWidth=1.2;x.beginPath();
+ for(let fi=0;fi<F;fi++){fi===0?x.moveTo(px(fi,0),py(fi,0)):x.lineTo(px(fi,0),py(fi,0))}x.stroke();
+ x.strokeStyle="#3355cc";x.beginPath();x.moveTo(px(F-1,0),py(F-1,0));x.lineTo(px(F-1,T-1),py(F-1,T-1));x.stroke();
  return c.toDataURL("image/png")}
 function build(){
  const venue=$("venue").value||"未命名場域",proj=$("project").value||"聲場改善工程";
@@ -380,19 +400,24 @@ function mdatAnalyze(measList,bands){
    for(let k=0;k<y.length;k++){if(k<cut)e1+=y[k]*y[k];else e2+=y[k]*y[k]}
    if(e1>0&&e2>0)arr.push(10*Math.log10(e1/e2))}}
  const mean=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*100)/100:null;
- // Waterfall: STFT of IR, log freq 200Hz-4kHz, relative dB
- const wf=(()=>{const win=4096,hop=Math.max(512,Math.floor(sr*0.025)),maxT=Math.min(x.length,sr*2);
-  const freqs=[];for(let k=0;k<56;k++)freqs.push(200*Math.pow(20,k/55));
-  const times=[],db=[];let peakDb=-1e9;const rows=[];
+ // Waterfall REW-style: STFT, 250Hz-2.5kHz, smoothed
+ const wf=(()=>{const win=8192,hop=Math.max(256,Math.floor(sr*0.012)),maxT=Math.min(x.length,sr*1.6);
+  const freqs=[];for(let k=0;k<64;k++)freqs.push(250*Math.pow(10,k/63));
+  const times=[];let peakDb=-1e9;const rows=[];
   for(let start=0;start+win<=maxT;start+=hop){
    const fr=new Float64Array(win),fi=new Float64Array(win);
-   for(let k=0;k<win;k++){const w=0.5-0.5*Math.cos(2*Math.PI*k/(win-1));fr[k]=x[start+k]*w}
+   for(let k=0;k<win;k++){const w=0.5-0.5*Math.cos(2*Math.PI*k/(win-1));fr[k]=(x[start+k]||0)*w}
    fft(fr,fi,false);const row=freqs.map(f=>{const bin=Math.max(1,Math.round(f*win/sr));
-    let e=0;for(let b=Math.max(1,bin-2);b<=bin+2;b++)e+=fr[b]*fr[b]+fi[b]*fi[b];
-    const v=10*Math.log10(e+1e-18);if(v>peakDb)peakDb=v;return v});
+    let e=0,cnt=0;for(let b=Math.max(1,bin-3);b<=bin+3;b++){e+=fr[b]*fr[b]+fi[b]*fi[b];cnt++}
+    const v=10*Math.log10(e/cnt+1e-18);if(v>peakDb)peakDb=v;return v});
    rows.push(row);times.push(start/sr)}
-  for(const row of rows)db.push(row.map(v=>Math.max(-60,v-peakDb)));
-  return{freqs,times,db}})();
+  // smooth freq (5) + time (3), twice
+  let db=rows.map(r=>r.map(v=>v-peakDb));
+  for(let pass=0;pass<2;pass++){
+   db=db.map(r=>r.map((v,i)=>{let s=0,c=0;for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<r.length){s+=r[j];c++}}return s/c}));
+   db=db.map((r,t)=>r.map((v,i)=>{let s=0,c=0;for(let k=-1;k<=1;k++){const j=t+k;if(j>=0&&j<db.length){s+=db[j][i];c++}}return s/c}))}
+  db=db.map(r=>r.map(v=>Math.max(-60,v)));
+  return{freqs,times,db,winMs:Math.round(win/sr*1000),hopMs:Math.round(hop/sr*1000)}})();
  return{name:md.shortDesc||"",count:measList.length,sr,startF,endF,rt,c50:mean(c50s),c80:mean(c80s),skipped,wf}}
 /*MDAT-END*/
 
