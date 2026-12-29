@@ -234,11 +234,49 @@ function build(){
  const imp=(bAvg!=null&&aAvg!=null)?bAvg-aAvg:null;
  const midB=avg([b[2],b[3]]),midA=avg([a[2],a[3]]);
  const inRef=aAvg!=null&&aAvg>=lo&&aAvg<=hi;
+ const V=(...a)=>a[Math.floor(Math.random()*a.length)]; // 每次生成/匯出換敘述，數字與判讀不變
+ const nIntro=V(
+  `聲學測量是評估空間音響品質的重要手段，透過專業的測量數值可以客觀地評估室內聲學環境是否適合特定用途。本報告介紹三個最基本且重要的聲學參數：殘響時間（RT60）、語言清晰度（C50）和音樂清晰度（C80），並呈現${venue}施工前後的實測對比。`,
+  `要判斷一個空間好不好聽、講話清不清楚，不能只靠主觀感受，必須用量測數據說話。本報告以殘響時間（RT60）、語言清晰度（C50）與音樂清晰度（C80）三項核心參數，完整對照${venue}施工前後的聲場變化。`,
+  `${venue}的聲學表現如何、改善工程是否真的有效，本報告用三個關鍵指標來回答：殘響時間（RT60）看迴音長短、語言清晰度（C50）看講話辨識、音樂清晰度（C80）看樂音層次，並逐項比較施工前後實測結果。`,
+  `本報告針對${venue}進行施工前後聲場量測分析，採用國際通用的 RT60、C50、C80 三項參數，從殘響控制、語言辨識到音樂表現，客觀呈現改善前後的差異與達標情形。`);
+ const nRt1=V(
+  `${bAvg!=null?`施工前各頻段（125Hz–4kHz）平均 RT60 約 ${f(bAvg)} 秒，硬質反射面使殘響偏高、迴音干擾明顯。`:""}${aAvg!=null?`施工後全頻段 RT60 受控，平均約 ${f(aAvg)} 秒${imp!=null?`，改善幅度達 ${f(imp)} 秒`:""}。`:""}${midB!=null&&midA!=null?`人耳最敏感的中頻段（500Hz–1kHz）由 ${f(midB)} 秒降至 ${f(midA)} 秒，改善最為顯著，多餘聲音能量衰減速度提升，有效抑制迴音干擾。`:""}`,
+  `${bAvg!=null?`改善前，125Hz–4kHz 平均殘響高達 ${f(bAvg)} 秒，聲音在硬質牆面與天花板之間反覆反射，尾音拖長、字句容易糊在一起。`:""}${aAvg!=null?`改善後平均 RT60 降至 ${f(aAvg)} 秒${imp!=null?`，一共縮短 ${f(imp)} 秒`:""}，各頻段衰減明顯加快。`:""}${midB!=null&&midA!=null?`尤其 500Hz–1kHz 中頻段——正是人聲最主要的能量範圍——由 ${f(midB)} 秒降到 ${f(midA)} 秒，講話的乾淨程度提升最有感。`:""}`,
+  `${bAvg!=null?`量測顯示施工前平均 RT60 約 ${f(bAvg)} 秒，殘響偏長是本場域最主要的聲學問題。`:""}${aAvg!=null?`施工後平均值來到 ${f(aAvg)} 秒${imp!=null?`，改善 ${f(imp)} 秒`:""}，顯示吸音處理確實把多餘的反射能量吸收掉。`:""}${midB!=null&&midA!=null?`中頻段（500Hz–1kHz）從 ${f(midB)} 秒降至 ${f(midA)} 秒，代表日常講話與教學最常用的頻段，迴音干擾已大幅減少。`:""}`,
+  `${bAvg!=null?`施工前的數據很直接：平均 RT60 ${f(bAvg)} 秒，空間偏「吵」、偏「糊」。`:""}${aAvg!=null?`施工後平均 ${f(aAvg)} 秒${imp!=null?`，少了 ${f(imp)} 秒的殘響尾巴`:""}，聲音收得住、不再拖泥帶水。`:""}${midB!=null&&midA!=null?`500Hz–1kHz 由 ${f(midB)} 秒降至 ${f(midA)} 秒，是整體改善裡最關鍵的一段。`:""}`);
+ const refVerdict=aAvg==null?"尚無數據":inRef?"已落入理想區間，具備專業等級聲場控制能力":aAvg>hi?"仍高於建議區間，建議再增加吸音處理":"低於建議區間，空間偏乾，可視用途調整";
+ const nRt2=V(
+  `對照${pname}建議值 ${lo}–${hi} 秒：施工後平均 ${f(aAvg)} 秒，${refVerdict}。較短殘響能提升語言清晰度（C50），語音更乾淨清脆；同時保留適度飽滿度，適合演講、教學與小型音樂活動。`,
+  `以${pname}的建議範圍 ${lo}–${hi} 秒來檢視，施工後平均 ${f(aAvg)} 秒，${refVerdict}。殘響縮短後，語音的每個音節都更分明，同時空間仍保有適度的聲音飽滿感，不會過於乾澀。`,
+  `把施工後平均 ${f(aAvg)} 秒放回${pname}建議值 ${lo}–${hi} 秒對照，結論是：${refVerdict}。這樣的殘響長度對演講與教學相當友善，長時間聆聽也不易疲勞。`,
+  `${pname}理想 RT60 為 ${lo}–${hi} 秒，本場域施工後平均 ${f(aAvg)} 秒，${refVerdict}。換句話說，空間已從「迴音干擾」轉向「清晰可控」，更能支援日常教學與活動需求。`);
+ const nC50=c50a==null?"尚無 C50 數據。":V(
+  `施工後 C50 為 ${f(c50a,1)} dB，屬「${c50grade(c50a)}」等級${c50b!=null?`（施工前 ${f(c50b,1)} dB）`:""}。早期反射聲能有效支援直達聲，聽者更容易接收完整清晰的講話內容，減輕講者發聲負擔、提升專注力；對兒童語言學習的音節辨識尤其重要。${c50a>5?"已達專業演講廳建議（C50 > 5 dB）水準。":""}`,
+  `C50 施工後量得 ${f(c50a,1)} dB，評級「${c50grade(c50a)}」${c50b!=null?`，比施工前的 ${f(c50b,1)} dB 明顯進步`:""}。代表講話的早期聲能佔比提高，坐在後排也更容易聽清每個字，講者不必刻意放大音量。${c50a>5?"此數值已跨過專業演講廳 C50 > 5 dB 的門檻。":""}`,
+  `語言清晰度方面，施工後 C50 為 ${f(c50a,1)} dB（「${c50grade(c50a)}」）${c50b!=null?`，施工前僅 ${f(c50b,1)} dB`:""}。早期反射不再與直達聲打架，而是幫忙把聲音送到聽者耳邊，對兒童辨識音節、跟上指令特別有幫助。${c50a>5?"已達專業演講廳建議水準。":""}`,
+  `施工後 C50 ${f(c50a,1)} dB、等級「${c50grade(c50a)}」${c50b!=null?`（前：${f(c50b,1)} dB）`:""}，顯示語言辨識條件已實質改善：字句邊界更清楚，長時間上課或開會的聆聽負擔隨之降低。${c50a>5?"並已符合 C50 > 5 dB 的專業演講廳建議。":""}`);
+ const c80Verdict=c80a==null?"":c80a>=0&&c80a<=4?"落在室內樂建議範圍（0–4 dB），在維持高語言清晰度的同時未過度吸音，保留自然音感，適合合唱練習、節奏教學與小型表演。":c80a>4?"數值偏高，聲音清晰乾淨、節奏感與細節強，適合現代音樂與教學。":"數值偏低，融合感強，適合管弦樂等追求渾厚交織的演出。";
+ const nC80=c80a==null?"尚無 C80 數據。":V(
+  `施工後 C80 為 ${f(c80a,1)} dB${c80b!=null?`（施工前 ${f(c80b,1)} dB）`:""}。${c80Verdict}`,
+  `音樂清晰度 C80 施工後為 ${f(c80a,1)} dB${c80b!=null?`，施工前是 ${f(c80b,1)} dB`:""}。${c80Verdict}`,
+  `C80 量測結果：施工後 ${f(c80a,1)} dB${c80b!=null?`（施工前 ${f(c80b,1)} dB）`:""}。就音樂表現來看，${c80Verdict}`,
+  `施工後 C80 來到 ${f(c80a,1)} dB${c80b!=null?`，對照施工前 ${f(c80b,1)} dB`:""}。${c80Verdict}`);
+ const nSummary=V(
+  `${venue}施工前平均 RT60 約 ${f(bAvg)} 秒，迴音干擾嚴重；經${proj}後降至約 ${f(aAvg)} 秒${imp!=null?`，整體改善 ${f(imp)} 秒`:""}，中頻段改善最明顯。對照聲學標準，改善後數值${inRef?`已落入${pname}理想區間`:"接近建議區間"}，C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB，兼具語言溝通清晰度與自然音樂表現，轉化為高品質多功能場域。`,
+  `總結來說，${venue}從施工前平均 RT60 ${f(bAvg)} 秒的迴音環境，經${proj}改善到 ${f(aAvg)} 秒${imp!=null?`（縮短 ${f(imp)} 秒）`:""}，${inRef?`已進入${pname}理想區間`:"已接近建議區間"}。C50「${c50grade(c50a)}」、C80 ${f(c80a,1)} dB，講話聽得清、音樂不乾澀，場域的多功能使用價值明顯提升。`,
+  `${proj}的成效可以從三個數字看懂：RT60 由 ${f(bAvg)} 秒降至 ${f(aAvg)} 秒${imp!=null?`（改善 ${f(imp)} 秒）`:""}、C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB。${venue}已${inRef?`落入${pname}理想區間`:"接近建議區間"}，從需要忍受迴音的空間，變成能安心教學與活動的場域。`,
+  `本次改善前後對照顯示，${venue}平均殘響由 ${f(bAvg)} 秒降到 ${f(aAvg)} 秒${imp!=null?`，共改善 ${f(imp)} 秒`:""}，中頻段進步最顯著；C50「${c50grade(c50a)}」、C80 ${f(c80a,1)} dB，語言與音樂兩方面取得平衡，${inRef?`整體已達${pname}理想區間`:"整體接近建議區間"}。`);
+ const nNext=V(
+  `若低頻（125–250Hz）RT60 仍明顯高於中高頻，建議優先增加低頻吸音（較厚吸音材、低頻陷阱或天花板懸吊吸音體），並以書櫃、窗簾與軟裝增加散射；調整後應以相同量測位置複測 RT60、C50、C80，確認改善而非只看單次數值。整體而言，本場域具備多功能應用潛力，可兼顧教學、講座與小型音樂活動。`,
+  `後續若要再進一階，優先處理低頻（125–250Hz）：加厚吸音材、低頻陷阱或懸吊吸音體，並用書櫃、窗簾等軟裝增加散射。每次調整後記得在相同位置複測 RT60、C50、C80，用數據確認效果。以目前成果，本場域已能兼顧教學、講座與小型音樂活動。`,
+  `建議下一步先看低頻尾巴：125–250Hz 若仍偏長，可增加低頻吸音與散射軟裝；調整後以相同量測位置複測三項參數，避免憑感覺判斷。整體而言，${venue}已具備多功能應用潛力。`,
+  `若未來使用需求提高，可再針對低頻（125–250Hz）補強吸音（厚吸音材、低頻陷阱、懸吊吸音體）並增加散射；施工後務必同位置複測 RT60、C50、C80 驗證。目前的聲場條件，已可支援教學、講座與小型音樂活動。`);
  const rows=BANDS.map((bd,i)=>`<tr><td>${bd>=1000?bd/1000+"k":bd} Hz</td><td>${f(b[i])}</td><td>${f(a[i])}</td><td>${b[i]!=null&&a[i]!=null?f(b[i]-a[i]):"—"}</td></tr>`).join("");
  return `<h1>${venue}${proj}聲場測量報告</h1>
  <p class="meta">量測日期：${$("date").value||"—"}　量測人員：${$("who").value||"—"}　量測設備：${$("gear").value||"—"}</p>
  <h2>目錄</h2><ol><li>介紹</li><li>殘響時間（RT60）</li><li>語言清晰度（C50）</li><li>音樂清晰度（C80）</li><li>應用與參考值</li><li>${venue}施工前後測量結果分析</li></ol>
- <h2>1. 介紹</h2><p>聲學測量是評估空間音響品質的重要手段，透過專業的測量數值可以客觀地評估室內聲學環境是否適合特定用途。本報告介紹三個最基本且重要的聲學參數：殘響時間（RT60）、語言清晰度（C50）和音樂清晰度（C80），並呈現${venue}施工前後的實測對比。${$("desc").value?"空間說明："+$("desc").value+"。":""}</p>
+ <h2>1. 介紹</h2><p>${nIntro}${$("desc").value?"空間說明："+$("desc").value+"。":""}</p>
  <h2>2. 殘響時間（RT60）</h2><h3>2.1 定義</h3><p>殘響時間 RT60 是指聲源停止發聲後，聲音強度降低 60 分貝所需的時間，單位為秒（s）。測量通常使用脈衝響應法或中斷噪音法，記錄聲音衰減的時間-能量曲線，計算聲能降低 60dB 所需時間。</p><h3>2.2 測量原理</h3><p>本報告以 REW 脈衝響應量測為基礎，由 Schroeder 積分衰減曲線估算各頻段 RT60，並以施工前／後相同頻段對照，避免只看單一平均值而忽略低頻殘響。</p><h3>2.3 RT60 曲線與圖表說明</h3><p>RT60 Decay 瀑布圖呈現頻率、時間與聲壓衰減的關係：曲面下降越快，代表該頻段殘響越短；低頻尾巴越長，越容易造成聲音混濁。在理想擴散聲場中聲能呈指數衰減，對數刻度上表現為直線。</p><h3>2.4 不同空間的 RT60 參考值</h3>
  <table><tr><th>空間類型</th><th>建議 RT60（秒）</th><th>用途</th></tr>
  <tr><td>會議室</td><td>0.4–0.6</td><td>語言清晰度優先</td></tr><tr><td>教室</td><td>0.6–0.8</td><td>平衡語言清晰度和舒適感</td></tr>
@@ -277,26 +315,26 @@ function build(){
  <tr><td>C50 語言清晰度</td><td>${f(c50b,1)} dB</td><td>${f(c50a,1)} dB</td><td>${c50grade(c50a)}</td></tr>
  <tr><td>C80 音樂清晰度</td><td>${f(c80b,1)} dB</td><td>${f(c80a,1)} dB</td><td>${c80a==null?"—":c80a>=0&&c80a<=4?"室內樂建議範圍":c80a>4?"清晰、節奏感強":"融合感強"}</td></tr></table>
  <h3>6.1 殘響時間 RT60 分析</h3>
- <p>${bAvg!=null?`施工前各頻段（125Hz–4kHz）平均 RT60 約 ${f(bAvg)} 秒，硬質反射面使殘響偏高、迴音干擾明顯。`:""}${aAvg!=null?`施工後全頻段 RT60 受控，平均約 ${f(aAvg)} 秒${imp!=null?`，改善幅度達 ${f(imp)} 秒`:""}。`:""}${midB!=null&&midA!=null?`人耳最敏感的中頻段（500Hz–1kHz）由 ${f(midB)} 秒降至 ${f(midA)} 秒，改善最為顯著，多餘聲音能量衰減速度提升，有效抑制迴音干擾。`:""}</p>
- <p>對照${pname}建議值 ${lo}–${hi} 秒：施工後平均 ${f(aAvg)} 秒，${aAvg==null?"尚無數據":inRef?"已落入理想區間，具備專業等級聲場控制能力":aAvg>hi?"仍高於建議區間，建議再增加吸音處理":"低於建議區間，空間偏乾，可視用途調整"}。較短殘響能提升語言清晰度（C50），語音更乾淨清脆；同時保留適度飽滿度，適合演講、教學與小型音樂活動。</p>
+ <p>${nRt1}</p>
+ <p>${nRt2}</p>
  <h3>6.2 語言清晰度 C50 分析</h3>
- <p>${c50a!=null?`施工後 C50 為 ${f(c50a,1)} dB，屬「${c50grade(c50a)}」等級${c50b!=null?`（施工前 ${f(c50b,1)} dB）`:""}。早期反射聲能有效支援直達聲，聽者更容易接收完整清晰的講話內容，減輕講者發聲負擔、提升專注力；對兒童語言學習的音節辨識尤其重要。${c50a>5?"已達專業演講廳建議（C50 > 5 dB）水準。":""}`:"尚無 C50 數據。"}</p>
+ <p>${nC50}</p>
  <h3>6.3 音樂清晰度 C80 分析</h3>
- <p>${c80a!=null?`施工後 C80 為 ${f(c80a,1)} dB${c80b!=null?`（施工前 ${f(c80b,1)} dB）`:""}。${c80a>=0&&c80a<=4?"落在室內樂建議範圍（0–4 dB），在維持高語言清晰度的同時未過度吸音，保留自然音感，適合合唱練習、節奏教學與小型表演。":c80a>4?"數值偏高，聲音清晰乾淨、節奏感與細節強，適合現代音樂與教學。":"數值偏低，融合感強，適合管弦樂等追求渾厚交織的演出。"}`:"尚無 C80 數據。"}</p>
+ <p>${nC80}</p>
  <h3>🔍 總結</h3>
- <p>${venue}施工前平均 RT60 約 ${f(bAvg)} 秒，迴音干擾嚴重；經${proj}後降至約 ${f(aAvg)} 秒${imp!=null?`，整體改善 ${f(imp)} 秒`:""}，中頻段改善最明顯。對照聲學標準，改善後數值${inRef?`已落入${pname}理想區間`:"接近建議區間"}，C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB，兼具語言溝通清晰度與自然音樂表現，轉化為高品質多功能場域。</p>
- <ul><li><b>RT60：</b>施工後平均 ${f(aAvg)} 秒，${inRef?"落入":"接近"}${pname}建議範圍 ${lo}–${hi} 秒。</li><li><b>C50：</b>${f(c50a,1)} dB，語言清晰度「${c50grade(c50a)}」。</li><li><b>C80：</b>${f(c80a,1)} dB，可支援教學與基礎音樂應用。</li></ul><h3>後續改善建議</h3><p>若低頻（125–250Hz）RT60 仍明顯高於中高頻，建議優先增加低頻吸音（較厚吸音材、低頻陷阱或天花板懸吊吸音體），並以書櫃、窗簾與軟裝增加散射；調整後應以相同量測位置複測 RT60、C50、C80，確認改善而非只看單次數值。整體而言，本場域具備多功能應用潛力，可兼顧教學、講座與小型音樂活動。</p><p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
+ <p>${nSummary}</p>
+ <ul><li><b>RT60：</b>施工後平均 ${f(aAvg)} 秒，${inRef?"落入":"接近"}${pname}建議範圍 ${lo}–${hi} 秒。</li><li><b>C50：</b>${f(c50a,1)} dB，語言清晰度「${c50grade(c50a)}」。</li><li><b>C80：</b>${f(c80a,1)} dB，可支援教學與基礎音樂應用。</li></ul><h3>後續改善建議</h3><p>${nNext}</p><p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
 const reportName=()=>(($("venue").value||"").trim().replace(/[\\/:*?"<>|]/g,"")||"未命名場域")+"聲場量測報告";
 $("gen").onclick=()=>{$("doc").innerHTML=build();document.title=reportName();$("status").textContent="報告已生成，主要匯出 PDF / DOCX。";$("doc").scrollIntoView({behavior:"smooth"})};
 $("expHtml").onclick=()=>{const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>聲場測量報告</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:900px;margin:auto;padding:40px;line-height:1.9;color:#222}h1{text-align:center}h2{border-bottom:2px solid #c9a227}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:center}th{background:#f3ecd8}img{max-width:100%}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.meta{text-align:center;color:#555}@media print{body{padding:0}}</style></head><body>${build()}</body></html>`;
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=reportName()+".html";a.click()};
 const pdfTitle=()=>{document.title=reportName()};
 window.addEventListener("beforeprint",pdfTitle);
-$("expPdf").onclick=async()=>{try{$("status").textContent="PDF 生成中…";$("doc").innerHTML=build();pdfTitle();
- await SoundIslandReportExport.downloadPdf(build(),reportName(),reportName()+".pdf");
+$("expPdf").onclick=async()=>{try{$("status").textContent="PDF 生成中…";pdfTitle();
+ const html=build();$("doc").innerHTML=html;await SoundIslandReportExport.downloadPdf(html,reportName(),reportName()+".pdf");
  $("status").textContent="PDF 已下載："+reportName()+".pdf"}catch(e){$("status").textContent="PDF 生成失敗（"+e.message+"），改開列印對話框存 PDF。";window.print()}};
-$("expDocx").onclick=async()=>{try{$("status").textContent="DOCX 生成中…";$("doc").innerHTML=build();
- await SoundIslandReportExport.downloadDocx(build(),reportName(),reportName()+".docx");
+$("expDocx").onclick=async()=>{try{$("status").textContent="DOCX 生成中…";
+ const html=build();$("doc").innerHTML=html;await SoundIslandReportExport.downloadDocx(html,reportName(),reportName()+".docx");
  $("status").textContent="DOCX 已下載："+reportName()+".docx（可再編輯）"}catch(e){$("status").textContent="DOCX 生成失敗："+e.message}};
 $("expPrint").onclick=()=>{$("doc").innerHTML=build();pdfTitle();window.print()};
 function collect(){return{venue:$("venue").value,project:$("project").value,purpose:$("purpose").value,date:$("date").value,who:$("who").value,gear:$("gear").value,desc:$("desc").value,rtBefore:rt("rtB"),rtAfter:rt("rtA"),c50b:num("c50b"),c50a:num("c50a"),c80b:num("c80b"),c80a:num("c80a")}}
