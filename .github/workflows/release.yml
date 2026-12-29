@@ -6,7 +6,7 @@ on:
     inputs:
       tag:
         description: 'Release tag'
-        default: 'v1.0.0'
+        default: 'v1.5.2'
 permissions:
   contents: write
 jobs:
@@ -17,6 +17,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: npm install
+      - name: Apply logo icon (EXE + window)
+        shell: bash
+        run: |
+          npm install --no-save --package-lock=false sharp
+          node scripts/apply-logo-icons.js exe
+          ls -l build/icon.png assets/icon.png
       - run: npx electron-builder --win portable --publish never
       - uses: actions/upload-artifact@v4
         with:
@@ -31,15 +37,24 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: 'temurin', java-version: '17' }
       - name: Capacitor build
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           mkdir -p www/assets && cp dashboard/index.html www/index.html && cp report.html www/report.html && cp assets/license.js www/assets/license.js && test -f www/report.html && test -f www/assets/license.js
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "REW Room Acoustics" tw.tsengmo.rewroomacoustics --web-dir=www
           npx cap add android
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --no-save --package-lock=false sharp
+          node scripts/apply-logo-icons.js android
+          VER="${RELEASE_TAG#v}"
+          CODE=$(echo "$VER" | awk -F. '{printf "%d%02d%02d", $1, $2, $3}')
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[0-9.]+\"/versionName \"$VER\"/" android/app/build.gradle
+          grep -E 'versionCode|versionName' android/app/build.gradle
+          grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
-          cd android && ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../rew-room-acoustics-android.apk && unzip -l ../rew-room-acoustics-android.apk | grep -q 'assets/public/report.html' && unzip -l ../rew-room-acoustics-android.apk | grep -q 'assets/public/assets/license.js'
+          cd android && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../rew-room-acoustics-android.apk && cd ..
+          unzip -l rew-room-acoustics-android.apk | grep -q 'assets/public/report.html' && unzip -l rew-room-acoustics-android.apk | grep -q 'assets/public/assets/license.js' && unzip -l rew-room-acoustics-android.apk | grep -q 'ic_launcher'
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -49,16 +64,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: artifacts }
-      - name: Collect and checksum
-        run: |
-          mkdir -p out
-          cp artifacts/exe/rew-room-acoustics-win-x64.exe out/
-          cp artifacts/apk/rew-room-acoustics-android.apk out/
-          cd out && sha256sum * > SHA256SUMS.txt
+        with: { path: out, merge-multiple: true }
+      - run: cd out && sha256sum * > SHA256SUMS.txt && ls -la
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          name: ${{ inputs.tag || github.ref_name }}
           files: out/*
           generate_release_notes: true
