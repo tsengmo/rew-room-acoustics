@@ -1,5 +1,5 @@
 "use strict";
-/* 白皮書技術層（自創實作）：雙觸發同步/漂移補償/逆濾波/可變平滑/波節保護/動態目標 */
+/* 進階技術層（自創實作）：雙觸發同步/漂移補償/逆濾波/可變平滑/波節保護/動態目標 */
 const TRIG=0.5,GAP=0.25;
 function trigTone(sr){const n=Math.floor(sr*TRIG),x=new Float32Array(n);
 for(let i=0;i<n;i++){const fade=Math.min(1,i/(sr*0.02),(n-i)/(sr*0.02));x[i]=0.35*fade*Math.sin(2*Math.PI*1000*i/sr)}return x}
