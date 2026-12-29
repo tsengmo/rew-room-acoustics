@@ -1,14 +1,14 @@
 # 聲島 SoundIsland — 台灣聲學量測與自動校準
 
-## ⬇ 下載（最新版 v1.2.0）
+## ⬇ 下載（最新版 v1.3.0）
 
-- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.2.0/rew-room-acoustics-win-x64.exe)
-- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.2.0/rew-room-acoustics-android.apk)
-- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.2.0/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
+- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.3.0/rew-room-acoustics-win-x64.exe)
+- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.3.0/rew-room-acoustics-android.apk)
+- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.3.0/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
 - **全部版本**：https://github.com/tsengmo/rew-room-acoustics/releases
 - **網頁版直接用**：https://tsengmo.github.io/rew-room-acoustics/ （報告產生器：https://tsengmo.github.io/rew-room-acoustics/report.html ）
 
-v1.2.0 新增：聲場測量報告產生器 — RT60/C50/C80 參數文件與量測報告自動生成，含場域資訊、施工前後照片、對照圖、參考值表、自動分析文字，匯出 HTML / 列印 PDF。
+v1.3.0 新增：聲場測量報告產生器 — RT60/C50/C80 參數文件與量測報告自動生成，含場域資訊、施工前後照片、對照圖、參考值表、自動分析文字，匯出 HTML / 列印 PDF。
 
 聲島 SoundIsland 是瀏覽器直接跑的台灣聲學量測與自動校準工具（量測概念參考 REW / Room EQ Wizard）：掃頻量測、頻率響應、RT60/EDT、瀑布圖、PEQ 建議。
 
@@ -108,3 +108,11 @@ PEQ 後曲線為高斯模型預測（依頻率/Q/增益），非實測；套用�
 - 🧪 專業解析頁 lab.html：參考曲線庫（哈曼/B&K/X-Curve/車載/耳機/等響度，公開目標概念近似）、±6/12/24dB 範圍切換、1kHz 對齊、報告 JSON/CSV 匯入疊圖、圖表 PNG 與數據 CSV 匯出。
 - 📡 聲學通訊 acom.html：多頻 FSK（SYNC 1200／START 1500／資料 2000–5000 步進 200／END 5500Hz，每符號 40ms）文字音頻編碼發送、麥克風接收解碼（幀穩定濾波＋狀態機）、WAV 匯出。
 - 📖 使用指南圖文頁（雙裝置流程圖、聆聽位擺位圖、常見失敗排查）；主頁 SYSTEM BOOTING 開機動畫（參數列表，點擊跳過，session 內只播一次）。
+
+
+## 免費版 / 專業版
+
+- 免費版（Web/APK）：基本量測、基本測量報告（RT60/C50/C80、施工前後照片與圖表）
+- 專業版：AI 自動校準、PEQ 匯出、進階工具（lab/acom/sub/delay）
+- 價格：EXE NT$1,490（早鳥 NT$990）、APK NT$590；14 天免費試用，授權碼離線啟用（SI-XXXXXX-XXXXXX-XXXXXX）
+- 收款（藍新）尚未開通，授權碼由賣家人工發放
