@@ -196,19 +196,19 @@ function build(){
  <p class="meta">量測日期：${$("date").value||"—"}　量測人員：${$("who").value||"—"}　量測設備：${$("gear").value||"—"}</p>
  <h2>目錄</h2><ol><li>介紹</li><li>殘響時間（RT60）</li><li>語言清晰度（C50）</li><li>音樂清晰度（C80）</li><li>應用與參考值</li><li>${venue}施工前後測量結果分析</li></ol>
  <h2>1. 介紹</h2><p>聲學測量是評估空間音響品質的重要手段，透過專業的測量數值可以客觀地評估室內聲學環境是否適合特定用途。本報告介紹三個最基本且重要的聲學參數：殘響時間（RT60）、語言清晰度（C50）和音樂清晰度（C80），並呈現${venue}施工前後的實測對比。${$("desc").value?"空間說明："+$("desc").value+"。":""}</p>
- <h2>2. 殘響時間（RT60）</h2><p>殘響時間 RT60 是指聲源停止發聲後，聲音強度降低 60 分貝所需的時間，單位為秒（s）。測量通常使用脈衝響應法或中斷噪音法，記錄聲音衰減的時間-能量曲線。在理想擴散聲場中聲能呈指數衰減，對數刻度上表現為直線。RT60 依頻率不同而變化，通常分析 125Hz、250Hz、500Hz、1kHz、2kHz、4kHz 八度頻段，低頻通常稍高於高頻。</p>
+ <h2>2. 殘響時間（RT60）</h2><h3>2.1 定義</h3><p>殘響時間 RT60 是指聲源停止發聲後，聲音強度降低 60 分貝所需的時間，單位為秒（s）。測量通常使用脈衝響應法或中斷噪音法，記錄聲音衰減的時間-能量曲線，計算聲能降低 60dB 所需時間。</p><h3>2.2 測量原理</h3><p>本報告以 REW 脈衝響應量測為基礎，由 Schroeder 積分衰減曲線估算各頻段 RT60，並以施工前／後相同頻段對照，避免只看單一平均值而忽略低頻殘響。</p><h3>2.3 RT60 曲線與圖表說明</h3><p>RT60 Decay 瀑布圖呈現頻率、時間與聲壓衰減的關係：曲面下降越快，代表該頻段殘響越短；低頻尾巴越長，越容易造成聲音混濁。在理想擴散聲場中聲能呈指數衰減，對數刻度上表現為直線。</p><h3>2.4 不同空間的 RT60 參考值</h3>
  <table><tr><th>空間類型</th><th>建議 RT60（秒）</th><th>用途</th></tr>
  <tr><td>會議室</td><td>0.4–0.6</td><td>語言清晰度優先</td></tr><tr><td>教室</td><td>0.6–0.8</td><td>平衡語言清晰度和舒適感</td></tr>
  <tr><td>音樂廳</td><td>1.8–2.2</td><td>音樂表演，增強樂音融合</td></tr><tr><td>歌劇院</td><td>1.4–1.6</td><td>平衡語言與音樂需求</td></tr>
  <tr><td>電影院</td><td>0.8–1.0</td><td>平衡對話清晰度和音效</td></tr><tr><td>錄音室</td><td>0.2–0.4</td><td>語音錄製，控制殘響</td></tr>
  <tr><td>大教堂</td><td>2.5–4.0</td><td>宗教音樂，長殘響</td></tr></table>
- <h2>3. 語言清晰度（C50）</h2><p>C50 是聲音開始後前 50 毫秒內的能量與 50 毫秒後能量的比值（dB）：C50 = 10 × log₁₀(∫₀^50ms h²(t)dt / ∫50ms^∞ h²(t)dt)，h(t) 為房間脈衝響應。主要應用於講堂、會議室、教室等語言交流場所，數值越高早期聲能越強、語言越清晰。</p>
+ <p>RT60 依頻率不同而變化，通常分析 125Hz、250Hz、500Hz、1kHz、2kHz、4kHz 八度頻段，低頻通常稍高於高頻；因此判讀時需同時看平均值、中頻（500Hz–1kHz）與低頻尾巴。</p><h2>3. 語言清晰度（C50）</h2><h3>3.1 定義與計算公式</h3><p>C50 是聲音開始後前 50 毫秒內的能量與 50 毫秒後能量的比值（dB）：C50 = 10 × log₁₀(∫₀^50ms h²(t)dt / ∫50ms^∞ h²(t)dt)，h(t) 為房間脈衝響應。主要應用於講堂、會議室、教室等語言交流場所，數值越高早期聲能越強、語言越清晰。</p>
  <table><tr><th>C50（dB）</th><th>語言清晰度主觀評價</th></tr><tr><td>&lt; -5</td><td>非常差</td></tr><tr><td>-5 至 0</td><td>差</td></tr><tr><td>0 至 5</td><td>尚可</td></tr><tr><td>5 至 10</td><td>良好</td></tr><tr><td>&gt; 10</td><td>優秀</td></tr></table>
- <h2>4. 音樂清晰度（C80）</h2><p>C80 是聲音開始後前 80 毫秒內的能量與 80 毫秒後能量的比值（dB）：C80 = 10 × log₁₀(∫₀^80ms h²(t)dt / ∫80ms^∞ h²(t)dt)。較高代表清晰乾淨、節奏與細節強；較低代表融合感強，適合管弦樂。</p>
+ <h3>3.2 應用場合</h3><p>C50 主要應用於講堂、會議室、教室等語言交流場所；兒童教學環境中，清晰的音節辨識有助於語言學習與指令理解。</p><h2>4. 音樂清晰度（C80）</h2><h3>4.1 定義與計算公式</h3><p>C80 是聲音開始後前 80 毫秒內的能量與 80 毫秒後能量的比值（dB）：C80 = 10 × log₁₀(∫₀^80ms h²(t)dt / ∫80ms^∞ h²(t)dt)。較高代表清晰乾淨、節奏與細節強；較低代表融合感強，適合管弦樂。</p>
  <table><tr><th>音樂類型</th><th>建議 C80（dB）</th><th>特點</th></tr>
  <tr><td>管弦樂</td><td>-2 至 2</td><td>樂音融合</td></tr><tr><td>室內樂</td><td>0 至 4</td><td>平衡清晰度與融合度</td></tr>
  <tr><td>獨奏</td><td>3 至 6</td><td>音符清晰度</td></tr><tr><td>現代音樂</td><td>4 至 8</td><td>節奏和細節</td></tr></table>
- <h2>5. 應用與參考值</h2><p>較短的 RT60 通常對應較高的 C50 與 C80；較長則相反，實際關係受空間幾何、材料分布與聲學處理方式影響。以語言為主的空間追求適中偏短 RT60 與較高 C50；以音樂為主需要較長 RT60 與適當 C80；多功能空間在兩者間取得平衡。</p>
+ <h3>4.2 判讀方式</h3><p>C80 並非越高越好：過高可能使音樂乾澀、融合不足，過低則容易模糊。應依場域用途在清晰度與自然音感之間取得平衡。</p><h2>5. 應用與參考值</h2><h3>5.1 RT60、C50 和 C80 的關係</h3><p>較短的 RT60 通常對應較高的 C50 與 C80；較長則相反，實際關係受空間幾何、材料分布與聲學處理方式影響。以語言為主的空間追求適中偏短 RT60 與較高 C50；以音樂為主需要較長 RT60 與適當 C80；多功能空間在兩者間取得平衡。</p>
  <table><tr><th>場地類型</th><th>建議 RT60（s）</th><th>建議 C50（dB）</th><th>建議 C80（dB）</th><th>主要用途</th></tr>
  <tr><td>演講廳</td><td>0.6–0.8</td><td>&gt; 5</td><td>—</td><td>演講、發言</td></tr>
  <tr><td>劇院</td><td>0.8–1.2</td><td>2–5</td><td>0–4</td><td>戲劇、綜合表演</td></tr>
@@ -217,19 +217,19 @@ function build(){
  <tr><td>多功能廳</td><td>1.0–1.4</td><td>0–5</td><td>0–4</td><td>多用途</td></tr>
  <tr><td>教室</td><td>0.6–0.8</td><td>&gt; 5</td><td>—</td><td>教學</td></tr>
  <tr><td>會議室</td><td>0.4–0.6</td><td>&gt; 8</td><td>—</td><td>商業會議</td></tr></table>
- <h2>6. ${venue}施工前後測量結果分析</h2>
- <div class="cols"><div><h3>施工前照片</h3>${photoB?`<img src="${photoB}">`:"<p>（未提供）</p>"}</div>
- <div><h3>施工後照片</h3>${photoA?`<img src="${photoA}">`:"<p>（未提供）</p>"}</div></div>
+ <h3>5.2 綜合判讀原則</h3><p>以語言為主的空間應追求適中偏短的 RT60 與較高 C50；以音樂為主需要較長 RT60 與適當 C80；多功能空間則需在兩者間取得平衡。以下依施工前後實測數據逐項分析。</p><h2>6. ${venue}施工前後測量結果分析</h2>
+ <div class="cols"><div><h3>施工前照片</h3>${photoB?`<img src="${photoB}">`:"<p style=\"border:1px dashed #999;padding:36px;text-align:center;color:#777\">施工前照片（上傳後顯示）</p>"}</div>
+ <div><h3>施工後照片</h3>${photoA?`<img src="${photoA}">`:"<p style=\"border:1px dashed #999;padding:36px;text-align:center;color:#777\">施工後照片（上傳後顯示）</p>"}</div></div>
  <h3>數據分析</h3>
  <table><tr><th>頻段</th><th>施工前 RT60（s）</th><th>施工後 RT60（s）</th><th>改善（s）</th></tr>${rows}
  <tr><th>平均</th><th>${f(bAvg)}</th><th>${f(aAvg)}</th><th>${f(imp)}</th></tr></table>
- <img src="${chart(b,a,lo,hi)}" alt="倍頻程 RT60 柱狀圖">
+ <img src="${chart(b,a,lo,hi)}" alt="倍頻程 RT60 柱狀圖"><p class="meta">${venue}殘響時間（各倍頻程施工前後對照）</p>
  <img src="${decay(b,a)}" alt="RT60 衰減曲線">
  ${wfB?`<img src="${waterfall(wfB,"施工前 RT60 Decay 瀑布圖")}" alt="施工前 RT60 Decay 瀑布圖">`:""}
  ${wfA?`<img src="${waterfall(wfA,"施工後 RT60 Decay 瀑布圖")}" alt="施工後 RT60 Decay 瀑布圖">`:""}
  ${(!wfB&&!wfA)?"<p>（匯入施工前／後 REW .mdat 後，報告會自動產生 RT60 Decay 瀑布圖）</p>":""}
  <img src="${improve(b,a)}" alt="施工前後改善量">
- <img src="${clarity(c50b,c50a,c80b,c80a)}" alt="C50 C80 清晰度圖">
+ <img src="${clarity(c50b,c50a,c80b,c80a)}" alt="C50 C80 清晰度圖"><p class="meta">${venue}語言清晰度 C50／音樂清晰度 C80</p>
  <table><tr><th>參數</th><th>施工前</th><th>施工後</th><th>評價</th></tr>
  <tr><td>C50 語言清晰度</td><td>${f(c50b,1)} dB</td><td>${f(c50a,1)} dB</td><td>${c50grade(c50a)}</td></tr>
  <tr><td>C80 音樂清晰度</td><td>${f(c80b,1)} dB</td><td>${f(c80a,1)} dB</td><td>${c80a==null?"—":c80a>=0&&c80a<=4?"室內樂建議範圍":c80a>4?"清晰、節奏感強":"融合感強"}</td></tr></table>
@@ -242,7 +242,7 @@ function build(){
  <p>${c80a!=null?`施工後 C80 為 ${f(c80a,1)} dB${c80b!=null?`（施工前 ${f(c80b,1)} dB）`:""}。${c80a>=0&&c80a<=4?"落在室內樂建議範圍（0–4 dB），在維持高語言清晰度的同時未過度吸音，保留自然音感，適合合唱練習、節奏教學與小型表演。":c80a>4?"數值偏高，聲音清晰乾淨、節奏感與細節強，適合現代音樂與教學。":"數值偏低，融合感強，適合管弦樂等追求渾厚交織的演出。"}`:"尚無 C80 數據。"}</p>
  <h3>🔍 總結</h3>
  <p>${venue}施工前平均 RT60 約 ${f(bAvg)} 秒，迴音干擾嚴重；經${proj}後降至約 ${f(aAvg)} 秒${imp!=null?`，整體改善 ${f(imp)} 秒`:""}，中頻段改善最明顯。對照聲學標準，改善後數值${inRef?`已落入${pname}理想區間`:"接近建議區間"}，C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB，兼具語言溝通清晰度與自然音樂表現，轉化為高品質多功能場域。</p>
- <p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
+ <ul><li><b>RT60：</b>施工後平均 ${f(aAvg)} 秒，${inRef?"落入":"接近"}${pname}建議範圍 ${lo}–${hi} 秒。</li><li><b>C50：</b>${f(c50a,1)} dB，語言清晰度「${c50grade(c50a)}」。</li><li><b>C80：</b>${f(c80a,1)} dB，可支援教學與基礎音樂應用。</li></ul><h3>後續改善建議</h3><p>若低頻（125–250Hz）RT60 仍明顯高於中高頻，建議優先增加低頻吸音（較厚吸音材、低頻陷阱或天花板懸吊吸音體），並以書櫃、窗簾與軟裝增加散射；調整後應以相同量測位置複測 RT60、C50、C80，確認改善而非只看單次數值。整體而言，本場域具備多功能應用潛力，可兼顧教學、講座與小型音樂活動。</p><p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
 $("gen").onclick=()=>{$("doc").innerHTML=build();document.title=(($("venue").value||"").trim()||"未命名場域")+"測量報告";$("status").textContent="報告已生成，可匯出 HTML 或列印 PDF。";$("doc").scrollIntoView({behavior:"smooth"})};
 $("expHtml").onclick=()=>{const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>聲場測量報告</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:900px;margin:auto;padding:40px;line-height:1.9;color:#222}h1{text-align:center}h2{border-bottom:2px solid #c9a227}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:center}th{background:#f3ecd8}img{max-width:100%}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.meta{text-align:center;color:#555}@media print{body{padding:0}}</style></head><body>${build()}</body></html>`;
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=($("venue").value||"聲場")+"測量報告.html";a.click()};
