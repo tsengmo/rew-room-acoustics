@@ -171,3 +171,12 @@ letter-spacing:.5em;text-indent:.5em;box-shadow:none;padding:8px 18px}
  #helpBtn{right:14px;bottom:18px;padding:11px 18px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 聲島 logo / splash */
+nav .brand{display:inline-flex;align-items:center;gap:9px}
+nav .brand img{width:30px;height:30px;display:block}
+.heroLogo{width:clamp(120px,22vw,176px);height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 0 30px rgba(212,175,55,.30))}
+#boot .bootLogo{width:min(220px,52vw);height:auto;animation:bootPulse 1.6s var(--ease) infinite alternate}
+#boot .bootZh{font-size:34px;font-weight:600;letter-spacing:.55em;text-indent:.55em;color:var(--text);margin-top:14px}
+#boot .bootEn{font-size:13px;letter-spacing:.5em;text-indent:.5em;color:var(--gold);margin-top:8px}
+@keyframes bootPulse{from{opacity:.82;transform:scale(.985)}to{opacity:1;transform:scale(1.015)}}

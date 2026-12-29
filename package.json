@@ -12,7 +12,8 @@
     "productName": "聲島 SoundIsland",
     "win": {
       "artifactName": "rew-room-acoustics-win-x64.exe",
-      "target": "portable"
+      "target": "portable",
+      "icon": "build/icon.png"
     }
   },
   "description": "聲島 SoundIsland — 台灣聲學量測與自動校準",

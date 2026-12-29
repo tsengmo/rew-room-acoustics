@@ -1,5 +1,5 @@
 "use strict";
-const _defaults={mode:"real",dur:"5",smooth:"6",aiSys:"2.1",aiPos:"3",aiRoom:"5×4×2.8",target:"flat",genType:"sine",genFreq:"1000",genDb:"-20"};
+const _defaults={mode:"real",micPreset:"umik2",dur:"5",smooth:"6",aiSys:"2.1",aiPos:"3",aiRoom:"5×4×2.8",target:"flat",genType:"sine",genFreq:"1000",genDb:"-20"};
 const $=id=>{const el=document.getElementById(id);if(el)return el;const d=document.createElement("div");d.value=_defaults[id]||"";return d};
 let cal=[]; // [freq, dB]
 let result=null;
@@ -28,7 +28,7 @@ return ir}
 function response(ir,sr){const n=nextPow2(Math.max(ir.length,65536));const re=new Float64Array(n),im=new Float64Array(n);
 re.set(ir);fft(re,im,false);const pts=[];
 for(let i=1;i<n/2;i++){const f=i*sr/n;if(f<15||f>22000)continue;
-let db=20*Math.log10(Math.hypot(re[i],im[i])+1e-12);db+=calAt(f);pts.push([f,db])}
+let db=20*Math.log10(Math.hypot(re[i],im[i])+1e-12);db-=calAt(f);pts.push([f,db])} // 校正檔為麥克風增益響應，依 REW 慣例相減
 const ref=pts.filter(p=>p[0]>400&&p[0]<4000).reduce((s,p)=>s+p[1],0)/Math.max(1,pts.filter(p=>p[0]>400&&p[0]<4000).length);
 pts.forEach(p=>p[1]-=ref);return pts}
 function calAt(f){if(!cal.length)return 0;if(f<=cal[0][0])return cal[0][1];
@@ -103,10 +103,33 @@ else{const{ir,sr}=await realMeasure();render(ir,sr,"實機量測（瀏覽器 Web
 finally{$("measure").disabled=false}};
 $("mode").onchange=e=>$("modeBadge").textContent=e.target.value==="sim"?"模擬模式":"實機模式";
 $("smooth").onchange=()=>{if(result)drawFR(smoothPts(result.pts,+$("smooth").value))};
-$("calFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();cal=[];
-for(const line of text.split(/\r?\n/)){if(line.startsWith("*")||line.startsWith('"'))continue;
-const m=line.trim().split(/[\s,]+/).map(Number);if(m.length>=2&&isFinite(m[0])&&isFinite(m[1])&&m[0]>0)cal.push([m[0],m[1]])}
-const sm=text.match(/Sens Factor\s*=\s*(-?[\d.]+)dB/i);if(sm)sensOffset=-parseFloat(sm[1]);cal.sort((a,b)=>a[0]-b[0]);$("status").textContent=`校正檔已載入：${cal.length} 個頻率點。下次量測套用。`};
+function parseCal(text){const pts=[];
+for(const raw of text.split(/\r?\n/)){const line=raw.trim();
+if(!line||line.startsWith("*")||line.startsWith('"')||line.startsWith("#"))continue;
+let m=line.match(/^(-?[\d]+(?:[.,][\d]+)?)[\s;,]+(-?[\d]+(?:[.,][\d]+)?)/);
+if(!m)continue;
+const f=parseFloat(m[1].replace(",",".")),db=parseFloat(m[2].replace(",","."));
+if(isFinite(f)&&isFinite(db)&&f>0)pts.push([f,db])}
+pts.sort((a,b)=>a[0]-b[0]);return pts}
+const MIC_PRESETS={
+umik2:{name:"miniDSP UMIK-2",spec:"USB-C｜1/2 吋全向電容｜32-bit 44.1–192kHz｜最大 125dB SPL（0dB 增益）",
+ steps:"耳位架高、朝天花板載入序號 <code>_90deg</code> 校正檔（朝喇叭用 0° 檔）；聲島以 48kHz 量測即可，不必開 192kHz；增益固定後不要中途更改，SPL 由校正檔 Sens Factor 換算。"},
+umik1:{name:"miniDSP UMIK-1",spec:"USB（原版 Mini-B／v2 USB-C）｜6mm 全向電容｜24-bit 48kHz（固定）｜20Hz–20kHz ±1dB（校正後）｜最大 133dB SPL",
+ steps:"耳位架高、朝天花板載入序號 <code>_90deg</code> 校正檔（朝喇叭用 0° 檔）；取樣率固定 48kHz，與聲島掃頻一致；SPL 由校正檔 Sens Factor 換算。"},
+imm6c:{name:"Dayton Audio iMM-6C",spec:"USB-C 直插手機／平板／電腦｜6mm 全向電容｜18Hz–20kHz ±0.5dB（校正後）｜SNR 70dB（A）｜最大 120dB SPL（1% THD @1kHz）｜附 3.5mm 耳機／線路輸出",
+ steps:"直插 USB-C，支架撐起、麥頭勿被手機殼或手指遮擋；到 Dayton Audio 官網用機身序號下載校正檔（.txt/.csv）載入；只有一支校正檔，沒有 90° 分檔，量測時保持麥頭朝向一致；可用其 3.5mm 輸出接音響播掃頻，一機完成收發。"},
+generic:{name:"手機／一般麥克風",spec:"無序號校正檔｜頻響與絕對聲壓未校正",
+ steps:"只適合相對比較（擺位／EQ 前後）；手機麥低頻與降噪會影響結果，精確量測請用 UMIK-1、UMIK-2 或 iMM-6C 並載入校正檔。"}};
+function micPreset(){return MIC_PRESETS[$("micPreset").value]||MIC_PRESETS.umik2}
+function applyMicPreset(){const p=micPreset(),info=document.getElementById("micInfo");
+if(info)info.innerHTML=`<p><b>🎙️ ${p.name}</b><br>${p.spec}<br>${p.steps}</p>`;
+try{localStorage.setItem("soundislandMicPreset",$("micPreset").value)}catch(e){}}
+(function(){const sel=document.getElementById("micPreset");if(!sel)return;
+try{const saved=localStorage.getItem("soundislandMicPreset");if(saved&&MIC_PRESETS[saved])sel.value=saved}catch(e){}
+sel.onchange=applyMicPreset;applyMicPreset()})();
+$("calFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();cal=parseCal(text);sensOffset=0;
+const sm=text.match(/Sens Factor\s*=\s*(-?[\d.]+)\s*dB/i);if(sm)sensOffset=-parseFloat(sm[1]);
+$("status").textContent=cal.length?`${micPreset().name} 校正檔已載入：${cal.length} 個頻率點（${cal[0][0]}–${cal[cal.length-1][0]}Hz）${sm?"，含 Sens Factor，SPL 已校正":""}。下次量測套用。`:"校正檔解析不到頻率點，請確認是序號校正檔（頻率 dB 兩欄）。"};
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click()}
 $("exportEq").onclick=()=>{if(!result)return alert("先量測");
 download("peq.txt",result.eq.map((e,i)=>`Filter ${i+1}: ON PK Fc ${e.f} Hz Gain ${e.gain} dB Q ${e.q}`).join("\n"))};
@@ -155,7 +178,7 @@ for(let f=20;f<=20000;f*=1.05){const px=fx(f),py=fy(targetAt(f));st?x.lineTo(px,
 const cols=["#e8e0c8","#b8912a","#8a7a4a","#f6e27a"];savedCurves.forEach((cv,ci)=>{x.strokeStyle=cols[ci%4];x.lineWidth=1.4;x.beginPath();st=false;
 for(const[f,db]of cv.pts){if(f<20||f>20000)continue;const px=fx(f),py=fy(Math.max(-25,Math.min(15,db)));st?x.lineTo(px,py):x.moveTo(px,py);st=true}x.stroke()});x.restore()}
 $("target").onchange=()=>{if(result){drawFR(smoothPts(result.pts,+$("smooth").value));drawTarget()}};
-$("saveMeas").onclick=()=>{if(!result)return alert("先量測");download("measurement.json",JSON.stringify({name:"量測 "+new Date().toLocaleString(),pts:result.pts,rt:result.rt,eq:result.eq}))};
+$("saveMeas").onclick=()=>{if(!result)return alert("先量測");download("measurement.json",JSON.stringify({name:"量測 "+new Date().toLocaleString(),mic:micPreset().name,calPoints:cal.length,pts:result.pts,rt:result.rt,eq:result.eq}))};
 $("loadMeas").onchange=async e=>{const f=e.target.files[0];if(!f)return;const j=JSON.parse(await f.text());savedCurves.push(j);
 $("savedList").textContent="已疊圖："+savedCurves.map(c=>c.name).join("、");if(result){drawFR(smoothPts(result.pts,+$("smooth").value));drawTarget()}};
 $("modes").onclick=()=>{const L=+$("rl").value,W=+$("rw").value,H=+$("rh").value,c=343,modes=[];
@@ -242,7 +265,7 @@ $("aiRun").onclick=async()=>{
  const score=aiScoreCalc(result.pts,result.rt,lastIR,lastSR);
  const after=aiCorrected(result.pts,result.eq);
  const advice=aiAdviceGen(sys,score,result.eq);
- aiResult={sys,pos,score,eq:result.eq,advice,before:result.pts,after,room:$("aiRoom").value,time:new Date().toISOString()};
+ aiResult={sys,pos,score,eq:result.eq,advice,before:result.pts,after,room:$("aiRoom").value,mic:micPreset().name,calPoints:cal.length,time:new Date().toISOString()};
  $("aiScore").innerHTML=`<div class="stat"><span>綜合評分</span><b>${score.total} / 100</b>${score.total>=80?"優秀":score.total>=60?"良好":score.total>=40?"待改善":"需處理"}</div>`+
   Object.entries(score.parts).map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
  aiDraw(result.pts,after);
@@ -258,7 +281,7 @@ $("aiJson").onclick=()=>{if(aiNeed())return;download("ai-calibration-report.json
 $("aiReport").onclick=()=>{if(aiNeed())return;const r=aiResult;
  download("ai-calibration-report.html",`<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>AI 音響校準報告</title>
  <body style="font-family:sans-serif;max-width:800px;margin:auto;padding:20px"><h1>🤖 AI 音響校準報告</h1>
- <p>時間 ${r.time}｜系統 ${r.sys}｜量測位置 ${r.pos}｜房間 ${r.room} m</p>
+ <p>時間 ${r.time}｜系統 ${r.sys}｜量測位置 ${r.pos}｜房間 ${r.room} m｜麥克風 ${r.mic||"--"}（校正點 ${r.calPoints??0}）</p>
  <h2>綜合評分 ${r.score.total} / 100</h2><ul>${Object.entries(r.score.parts).map(([k,v])=>`<li>${k}：${v}</li>`).join("")}</ul>
  <p>低頻偏差 RMS ${r.score.lowDev.toFixed(1)}dB｜中高頻 ${r.score.midDev.toFixed(1)}dB｜RT60 ${r.score.rtAvg.toFixed(2)}s｜C50 ${r.score.c50.toFixed(1)}dB｜駐波峰 ${r.score.peaks} 個</p>
  <h2>PEQ 參數</h2><table border="1" cellspacing="0" cellpadding="6"><tr><th>頻率 Hz</th><th>Q</th><th>增益 dB</th></tr>

@@ -1,5 +1,9 @@
 # 聲島 SoundIsland — 台灣聲學量測與自動校準
 
+<p align="center"><img src="assets/logo.svg" alt="聲島 SoundIsland logo" width="180"></p>
+
+> Logo：黑金島嶼由 EQ 頻響柱組成，聲波漣漪環繞、岸線在下；`assets/logo.svg` 為圖示原檔，`assets/logo-mark.svg` 為透明標誌，`assets/splash.svg` 為啟動畫面。Web favicon／主頁／開機 splash、EXE 圖示與 APK 圖示／splash 皆由同一原檔產生。
+
 ## ⬇ 下載（最新版 v1.5.1）
 
 - **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.1/rew-room-acoustics-win-x64.exe)
@@ -29,19 +33,28 @@ v1.5.1：AI 自動校準、PEQ 匯出、lab/acom/sub/delay 進階工具與測量
 
 - 🎙️ Log sweep 掃頻 20Hz–20kHz 播放 + 麥克風錄音（getUserMedia），反卷積求脈衝響應
 - 📈 頻率響應曲線（log 頻軸，1/6、1/3、1/12 octave smoothing 切換）
-- 📄 UMIK 校正檔（.txt）載入套用，頻率點內插
+- 🎙️ 量測麥克風預設：miniDSP UMIK-1、UMIK-2、Dayton Audio iMM-6C（USB-C）與手機／一般麥克風，選擇會記住，量測與 AI 報告會記錄所用麥克風
+- 📄 序號校正檔（.txt/.csv/.cal）載入套用，頻率點對數內插，依 REW 慣例相減麥克風增益響應；UMIK Sens Factor 換算 SPL
 - ⏱️ RT60 / EDT（Schroeder 積分，63Hz–8kHz 八個倍頻程）
 - 🌊 瀑布圖 Waterfall（20Hz–5kHz 時間衰減）
 - 🎛️ 低頻峰 PEQ 建議表（頻率 / Q / 增益），可匯出 REW 格式參數檔；頻率響應可匯出 CSV
 - 🎙️ 開頁即真實量測介面，未量測前圖表顯示等待量測，不顯示假數據；示範數據藏在模式選單第二項，明確標示非真實量測
 - 繁體中文 UI、響應式、淺/深色自動切換
 
-## UMIK-2 設定
+## 量測麥克風預設（UMIK-1 / UMIK-2 / iMM-6C）
 
-1. UMIK-2 接 USB，麥克風架耳位、朝天花板
-2. 到 miniDSP 官網用機身序號下載校正檔，朝天花板選 `_90deg` 版
-3. 本頁載入校正檔，切換「實機量測」，允許麥克風權限
-4. 先把音量轉小，量測音量約 75 dB SPL，左右聲道分開量
+量測頁與 AI 校準頁先選「量測麥克風預設」，再載入該支麥克風序號的校正檔：
+
+| 麥克風 | 介面 | 頻響（校正後） | 取樣率 | 校正檔 |
+|---|---|---|---|---|
+| miniDSP UMIK-2 | USB-C，1/2 吋全向電容，最大 125dB SPL | 20Hz–20kHz | 44.1–192kHz（聲島以 48kHz 量測） | 序號 0°／90° 兩檔 |
+| miniDSP UMIK-1 | USB（原版 Mini-B／v2 USB-C），6mm 全向，最大 133dB SPL | 20Hz–20kHz ±1dB | 48kHz 固定 | 序號 0°／90° 兩檔 |
+| Dayton Audio iMM-6C | USB-C 直插手機／平板／電腦，6mm 全向，附 3.5mm 輸出，最大 120dB SPL | 18Hz–20kHz ±0.5dB | 依裝置（聲島以 48kHz 處理） | 序號單一校正檔（.txt/.csv） |
+
+1. UMIK-1/2：接 USB、架耳位朝天花板，到 miniDSP 官網用機身序號下載校正檔，朝天花板選 `_90deg` 版、朝喇叭選 0° 版；SPL 由校正檔 Sens Factor 換算
+2. iMM-6C：直插手機／平板 USB-C，支架撐起、麥頭勿遮擋，到 Dayton Audio 官網用序號下載校正檔；3.5mm 輸出可接音響播掃頻，一機收發（台灣購買：DigiLog 聲響實驗室 https://digilog.tw/products/3359 ）
+3. 本頁選預設、載入校正檔，切換「實機量測」，允許麥克風權限
+4. 先把音量轉小，量測音量約 75 dB SPL，左右聲道分開量；換麥克風或朝向時換對應校正檔
 
 ## 誠實驗證狀態
 
@@ -86,7 +99,7 @@ PEQ 後曲線為高斯模型預測（依頻率/Q/增益），非實測；套用�
 雙裝置流程與工具集（繁中台灣用語）：
 
 - 📱 雙裝置模式：播放端（發掃頻/校準音訊 WAV 下載）/接收端（耳位錄音反卷積量測）分頁流程引導
-- 🎧 耳機專用模式引導、手機麥克風注意事項（高通/降噪/低頻不可靠，精確量測用 UMIK）
+- 🎧 耳機專用模式引導、手機麥克風注意事項（高通/降噪/低頻不可靠，精確量測用 UMIK-1/2 或 iMM-6C）
 - 🏠 房間模態進階診斷：RT60＋房間尺寸＋聆聽位/音源座標 → Schroeder 頻率、駐波/相位抵消診斷卡、DSP 衰減建議、裝修建議
 - ⏱️ 延時計算器（左右距離→延時 ms）、聲場測試（左右/中央定位粉紅噪音）
 - 🔊 超低音調試：定頻/掃頻 20–120Hz/相位 0°180° 交替/分頻建議、聽感五級記錄曲線、CSV/WAV 匯出

@@ -2,16 +2,28 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>使用指南｜聲島 SoundIsland</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="apple-touch-icon" href="assets/logo.svg">
+<meta name="theme-color" content="#050505">
 <link rel="stylesheet" href="assets/style.css"></head><body>
-<nav><span class="brand">聲島 SoundIsland</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="">🧰 工具箱</a><a href="guide.html" class="on">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
+<nav><span class="brand"><img src="assets/logo-mark.svg" alt="">聲島 SoundIsland</span><a href="index.html" class="">🏠 主頁</a><a href="calibrate.html" class="">🤖 AI 自動校準</a><a href="dashboard/index.html" class="">🎙️ 量測</a><a href="player.html" class="">🔊 播放端</a><a href="receiver.html" class="">📱 接收端</a><a href="calc.html" class="">🏠 房間模態</a><a href="delay.html" class="">⏱️ 延時</a><a href="sub.html" class="">🔊 超低音</a><a href="tools.html" class="">🧰 工具箱</a><a href="guide.html" class="on">📖 使用指南</a><a href="deploy.html" class="">🛠️ 部署指南</a></nav>
 <div class="wrap"><div class="card"><h2>📐 使用提示</h2><p>麥克風放耳位、朝天花板用 90° 校正檔；量測音量約 75 dB SPL；左右聲道分開量；改擺位前後在同一位置重測。</p></div><div class="card"><h2>🎧 耳機專用模式 / 手機麥克風注意</h2>
 <p><b>耳機模式：</b>耳機平放桌面、麥克風貼近單體中心（或用耦合器/紙杯簡易耦合），左右耳分開量；PEQ 只修峰、增益 ±4dB 內；戴法與密封影響低頻，量測值只做相對參考。</p>
 <button id="hpMode">🎧 切換耳機模式（AI 精靈設為耳機）</button>
-<p><b>手機麥克風注意：</b>手機麥多有高通與降噪，低頻（&lt;60Hz）與絕對聲壓不可靠；關閉通話降噪/語音增強；手機放腳架勿手持；殼孔勿遮住；Android/iOS 瀏覽器需 HTTPS 才給麥克風權限；精確量測請用 UMIK-1/2。</p></div></div><div class="wrap"><div class="card"><h2>📖 使用指南</h2>
-<p><b>單裝置量測：</b>UMIK-2 接 USB、架耳位朝天花板、載 90° 校正檔 → <a href="dashboard/index.html">量測頁</a> 按開始，音量約 75dB SPL，左右分開量。</p>
+<p><b>手機麥克風注意：</b>手機麥多有高通與降噪，低頻（&lt;60Hz）與絕對聲壓不可靠；關閉通話降噪/語音增強；手機放腳架勿手持；殼孔勿遮住；Android/iOS 瀏覽器需 HTTPS 才給麥克風權限；精確量測請用 UMIK-1、UMIK-2 或 iMM-6C。</p></div></div><div class="wrap"><div class="card"><h2>🎙️ 量測麥克風預設（UMIK-1 / UMIK-2 / iMM-6C）</h2>
+<p>量測頁與 AI 校準頁的「量測麥克風預設」選好型號，再載入該支麥克風序號的校正檔（.txt/.csv/.cal），選擇會記住。</p>
+<table><tr><th>麥克風</th><th>介面</th><th>頻響（校正後）</th><th>取樣率</th><th>校正檔</th></tr>
+<tr><td>miniDSP UMIK-2</td><td>USB-C，1/2 吋全向</td><td>20Hz–20kHz</td><td>44.1–192kHz（聲島用 48kHz）</td><td>序號 0°／90° 兩檔，朝天花板用 90°</td></tr>
+<tr><td>miniDSP UMIK-1</td><td>USB（原版 Mini-B／v2 USB-C），6mm 全向</td><td>20Hz–20kHz ±1dB</td><td>48kHz 固定</td><td>序號 0°／90° 兩檔，朝天花板用 90°</td></tr>
+<tr><td>Dayton Audio iMM-6C</td><td>USB-C 直插手機／平板，6mm 全向，附 3.5mm 輸出</td><td>18Hz–20kHz ±0.5dB</td><td>依裝置（聲島以 48kHz 處理）</td><td>序號單一校正檔，無 90° 分檔</td></tr></table>
+<p><b>UMIK-1/2：</b>到 miniDSP 官網輸入機身序號下載校正檔；架耳位朝天花板選 <code>_90deg</code>，朝喇叭選 0°；SPL 由 Sens Factor 換算。</p>
+<p><b>iMM-6C：</b>直插 USB-C、支架撐起、麥頭勿遮擋；到 Dayton Audio 官網輸入序號下載校正檔載入；3.5mm 輸出可接音響播掃頻，手機一機收發。台灣購買可看 DigiLog 聲響實驗室。</p>
+<p>校正檔數值為麥克風增益響應，聲島依 REW 慣例相減套用；換麥克風或換朝向時記得換對應校正檔。</p></div></div>
+<div class="wrap"><div class="card"><h2>📖 使用指南</h2>
+<p><b>單裝置量測：</b>選麥克風預設（UMIK-1/2 架耳位朝天花板載 90° 校正檔；iMM-6C 直插 USB-C 載序號校正檔） → <a href="dashboard/index.html">量測頁</a> 按開始，音量約 75dB SPL，左右分開量。</p>
 <p><b>雙裝置：</b>接收端先按錄音，播放端再播掃頻；藍牙有延遲只適合相對比較，有線優先。</p>
 <p><b>AI 校準：</b>選系統類型一鍵跑完，PEQ 參數套 WiiM / Equalizer APO / DSP，套完重測驗證。</p>
-<p><b>注意：</b>關閉 EQ 與音效美化、環境安靜、麥克風勿遮擋；手機麥低頻與絕對聲壓不可靠，精確量測用 UMIK。</p></div></div>
+<p><b>注意：</b>關閉 EQ 與音效美化、環境安靜、麥克風勿遮擋；手機麥低頻與絕對聲壓不可靠，精確量測用 UMIK-1/2 或 iMM-6C。</p></div></div>
 <div class="wrap"><div class="card"><h2>🖼️ 圖文步驟：雙裝置量測</h2>
 <svg viewBox="0 0 720 200" style="width:100%;height:auto" role="img" aria-label="雙裝置量測示意圖">
 <rect x="10" y="60" width="120" height="80" rx="12" fill="none" stroke="#d4af37"/><text x="70" y="95" fill="#d4af37" text-anchor="middle">播放端</text><text x="70" y="118" fill="#9a8c68" text-anchor="middle" font-size="12">接音響 EQ歸零</text>

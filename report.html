@@ -2,6 +2,9 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>聲場測量報告產生器｜聲島 SoundIsland</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="apple-touch-icon" href="assets/logo.svg">
+<meta name="theme-color" content="#050505">
 <link rel="stylesheet" href="assets/style.css">
 <style>
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
@@ -22,7 +25,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
 @media(max-width:640px){#doc{padding:24px 18px}#doc .cols{grid-template-columns:1fr}}
 @media print{nav,.noprint,footer,#helpBtn{display:none!important}body{background:#fff}#doc{padding:0;border-radius:0}.wrap{padding:0;max-width:none}}
 </style></head><body>
-<nav><span class="brand">聲島 SoundIsland</span><a href="index.html">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="report.html" class="on">測量報告</a><a href="tools.html">工具箱</a><a href="guide.html">使用指南</a></nav>
+<nav><span class="brand"><img src="assets/logo-mark.svg" alt="">聲島 SoundIsland</span><a href="index.html">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="report.html" class="on">測量報告</a><a href="tools.html">工具箱</a><a href="guide.html">使用指南</a></nav>
 <div class="wrap">
 <header style="padding:26px 0 8px"><h1>聲場測量報告產生器</h1>
 <p>量測完把參數填進來（或匯入 REW .mdat / 量測 JSON），自動生成 RT60 殘響、語言清晰度 C50、音樂清晰度 C80 分析報告，含施工前後照片與對照圖，可匯出 HTML 或列印成 PDF。真實模式預設：未填數據不顯示假數據；示範數據需手動載入並明確標示。</p></header>
