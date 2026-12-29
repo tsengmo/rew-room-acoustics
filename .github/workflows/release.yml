@@ -32,7 +32,7 @@ jobs:
         with: { distribution: 'temurin', java-version: '17' }
       - name: Capacitor build
         run: |
-          mkdir -p www && cp dashboard/index.html www/index.html
+          mkdir -p www && cp dashboard/index.html www/index.html && cp report.html www/report.html
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "REW Room Acoustics" tw.tsengmo.rewroomacoustics --web-dir=www
           npx cap add android
