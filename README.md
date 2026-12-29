@@ -1,14 +1,14 @@
 # 聲島 SoundIsland — 台灣聲學量測與自動校準
 
-## ⬇ 下載（最新版 v1.4.0）
+## ⬇ 下載（最新版 v1.5.0）
 
-- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.4.0/rew-room-acoustics-win-x64.exe)
-- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.4.0/rew-room-acoustics-android.apk)
-- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.4.0/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
+- **Windows EXE**：[rew-room-acoustics-win-x64.exe](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.0/rew-room-acoustics-win-x64.exe)
+- **Android APK**：[rew-room-acoustics-android.apk](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.0/rew-room-acoustics-android.apk)
+- **SHA256SUMS**：[SHA256SUMS.txt](https://github.com/tsengmo/rew-room-acoustics/releases/download/v1.5.0/SHA256SUMS.txt)（下載後 PowerShell 執行 `Get-FileHash .\rew-room-acoustics-win-x64.exe` 對照）
 - **全部版本**：https://github.com/tsengmo/rew-room-acoustics/releases
 - **網頁版直接用**：https://tsengmo.github.io/rew-room-acoustics/ （報告產生器：https://tsengmo.github.io/rew-room-acoustics/report.html ）
 
-v1.4.0 新增：報告產生器支援施工前／施工後 REW `.mdat` 分開匯入，自動計算 RT60/C50/C80，自動產生 RT60 Decay 瀑布圖，RT60 各頻段改 XY 散布圖，PDF 預設檔名為「{地點}測量報告」，報告文字與章節完整化。
+v1.5.0：移除免費版／專業版分級，全部功能免費開放（AI 自動校準、PEQ 匯出、lab/acom/sub/delay 進階工具、測量報告），無授權碼、無試用限制。v1.4.0 報告產生器支援施工前／施工後 REW `.mdat` 分開匯入，自動計算 RT60/C50/C80，自動產生 RT60 Decay 瀑布圖，RT60 各頻段改 XY 散布圖，PDF 預設檔名為「{地點}測量報告」。
 
 聲島 SoundIsland 是瀏覽器直接跑的台灣聲學量測與自動校準工具（量測概念參考 REW / Room EQ Wizard）：掃頻量測、頻率響應、RT60/EDT、瀑布圖、PEQ 建議。
 
@@ -110,9 +110,6 @@ PEQ 後曲線為高斯模型預測（依頻率/Q/增益），非實測；套用�
 - 📖 使用指南圖文頁（雙裝置流程圖、聆聽位擺位圖、常見失敗排查）；主頁 SYSTEM BOOTING 開機動畫（參數列表，點擊跳過，session 內只播一次）。
 
 
-## 免費版 / 專業版
+## 免費開放
 
-- 免費版（Web/APK）：基本量測、基本測量報告（RT60/C50/C80、施工前後照片與圖表）
-- 專業版：AI 自動校準、PEQ 匯出、進階工具（lab/acom/sub/delay）
-- 價格：EXE NT$1,490（早鳥 NT$990）、APK NT$590；14 天免費試用，授權碼離線啟用（SI-XXXXXX-XXXXXX-XXXXXX）
-- 收款（藍新）尚未開通，授權碼由賣家人工發放
+全部功能免費開放，不分免費版／專業版：基本量測、測量報告（RT60/C50/C80、施工前後照片與圖表）、AI 自動校準、PEQ 匯出、進階工具（lab/acom/sub/delay）皆可直接使用，無授權碼、無試用限制。Web / APK / EXE 功能一致。
