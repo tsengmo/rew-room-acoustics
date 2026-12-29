@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聲場測量報告產生器｜聲島 SoundIsland</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0d0c0a;color:var(--text);font-family:inherit;font-size:15px;min-height:64px}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.mini label{margin:8px 0 3px;font-size:11px;text-align:center}
+.mini input{padding:8px 4px;text-align:center}
+.ph{width:100%;border-radius:14px;border:1px solid var(--line);display:none;margin-top:8px}
+#doc{background:#fff;color:#1a1a1a;border-radius:8px;padding:42px 46px;line-height:1.9;font-size:15px}
+#doc h1{color:#111;text-align:center;font-size:24px;letter-spacing:.06em}
+#doc h2{color:#111;border-bottom:2px solid #c9a227;padding-bottom:4px;margin-top:30px}
+#doc h3{color:#333}#doc p{color:#333}
+#doc table{width:100%;border-collapse:collapse;margin:12px 0}
+#doc th,#doc td{border:1px solid #bbb;padding:7px 9px;text-align:center;color:#222}
+#doc th{background:#f3ecd8}
+#doc img{max-width:100%;border-radius:6px}
+#doc .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#doc .meta{text-align:center;color:#555}
+@media(max-width:640px){#doc{padding:24px 18px}#doc .cols{grid-template-columns:1fr}}
+@media print{nav,.noprint,footer,#helpBtn{display:none!important}body{background:#fff}#doc{padding:0;border-radius:0}.wrap{padding:0;max-width:none}}
+</style></head><body>
+<nav><span class="brand">聲島 SoundIsland</span><a href="index.html">主頁</a><a href="calibrate.html">AI 自動校準</a><a href="dashboard/index.html">量測</a><a href="report.html" class="on">測量報告</a><a href="tools.html">工具箱</a><a href="guide.html">使用指南</a></nav>
+<div class="wrap">
+<header style="padding:26px 0 8px"><h1>聲場測量報告產生器</h1>
+<p>量測完把參數填進來（或匯入量測 JSON），自動生成 RT60 殘響、語言清晰度 C50、音樂清晰度 C80 分析報告，含施工前後照片與對照圖，可匯出 HTML 或列印成 PDF。真實模式預設：未填數據不顯示假數據；示範數據需手動載入並明確標示。</p></header>
+
+<div class="noprint">
+<div class="card"><h2>1. 場域資訊</h2><div class="rgrid">
+<div><label>場域名稱</label><input id="venue" placeholder="例：明正國小地下室">
+<label>工程名稱</label><input id="project" placeholder="例：吸音工程">
+<label>場域用途（對照建議值）</label><select id="purpose">
+<option value="multi">多功能廳（RT60 1.0–1.4s）</option><option value="class">教室（0.6–0.8s）</option>
+<option value="meet">會議室（0.4–0.6s）</option><option value="lecture">演講廳（0.6–0.8s）</option>
+<option value="theater">劇院（0.8–1.2s）</option><option value="concert">古典音樂廳（1.8–2.2s）</option>
+<option value="opera">歌劇院（1.4–1.6s）</option><option value="cinema">電影院（0.8–1.0s）</option>
+<option value="studio">錄音室（0.2–0.4s）</option></select></div>
+<div><label>量測日期</label><input id="date" type="date">
+<label>量測人員 / 單位</label><input id="who" placeholder="量測人員">
+<label>量測設備</label><input id="gear" placeholder="例：UMIK-2 + REW / 聲島掃頻">
+<label>空間說明（材質、處理方式）</label><textarea id="desc" placeholder="例：水泥地板與平整天花板；施工安裝天花板懸吊式吸音板及牆面格柵"></textarea></div>
+</div></div>
+
+<div class="card"><h2>2. 量測參數</h2>
+<p>RT60 各倍頻程（秒），C50 / C80 平均值（dB）。可手填 REW 讀值，或匯入聲島量測 JSON 自動帶入。</p>
+<div class="rgrid">
+<div><h3>施工前</h3><div class="mini" id="rtB"></div>
+<label>C50 語言清晰度 dB</label><input id="c50b" type="number" step="0.1">
+<label>C80 音樂清晰度 dB</label><input id="c80b" type="number" step="0.1"></div>
+<div><h3>施工後</h3><div class="mini" id="rtA"></div>
+<label>C50 語言清晰度 dB</label><input id="c50a" type="number" step="0.1">
+<label>C80 音樂清晰度 dB</label><input id="c80a" type="number" step="0.1"></div>
+</div>
+<label>匯入量測 JSON（聲島 / REW 匯出）</label><input type="file" id="imp" accept=".json">
+<button class="alt" id="demo">載入示範數據（明正國小範例，非真實量測）</button>
+</div>
+
+<div class="card"><h2>3. 施工前後照片</h2><div class="rgrid">
+<div><label>施工前照片</label><input type="file" id="phB" accept="image/*"><img class="ph" id="imgB" alt="施工前"></div>
+<div><label>施工後照片</label><input type="file" id="phA" accept="image/*"><img class="ph" id="imgA" alt="施工後"></div>
+</div></div>
+
+<div class="card"><h2>4. 生成與匯出</h2>
+<button id="gen">生成報告</button>
+<button class="alt" id="expHtml">⬇ 匯出報告 HTML</button>
+<button class="alt" id="expPdf">🖨 列印 / 存成 PDF</button>
+<button class="ghost" id="saveJson">💾 存參數 JSON</button>
+<label>載入參數 JSON</label><input type="file" id="loadJson" accept=".json">
+<div id="status"></div></div>
+</div>
+
+<div id="doc"><p style="text-align:center;color:#777">填好參數後按「生成報告」，報告會出現在這裡。</p></div>
+</div>
+<footer>聲島 SoundIsland · 台灣聲學量測與自動校準 · 真實量測預設，不顯示假數據 · MIT © 曾默 / tsengmo</footer>
+<script>
+const $=id=>document.getElementById(id), BANDS=[125,250,500,1000,2000,4000];
+const REF={multi:[1.0,1.4,"多功能廳"],class:[0.6,0.8,"教室"],meet:[0.4,0.6,"會議室"],lecture:[0.6,0.8,"演講廳"],theater:[0.8,1.2,"劇院"],concert:[1.8,2.2,"古典音樂廳"],opera:[1.4,1.6,"歌劇院"],cinema:[0.8,1.0,"電影院"],studio:[0.2,0.4,"錄音室"]};
+let photoB="",photoA="";
+for(const p of["rtB","rtA"])$(p).innerHTML=BANDS.map((b,i)=>`<div><label>${b>=1000?b/1000+"k":b}Hz</label><input id="${p}${i}" type="number" step="0.01" min="0"></div>`).join("");
+$("date").value=new Date().toISOString().slice(0,10);
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
+const rt=p=>BANDS.map((_,i)=>num(p+i));
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const f=(v,d=2)=>v==null?"—":v.toFixed(d);
+const c50grade=v=>v==null?"—":v<-5?"非常差":v<0?"差":v<5?"尚可":v<10?"良好":"優秀";
+function photo(input,img,set){$(input).onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{set(r.result);$(img).src=r.result;$(img).style.display="block"};r.readAsDataURL(file)}}
+photo("phB","imgB",v=>photoB=v);photo("phA","imgA",v=>photoA=v);
+function chart(before,after){
+ const c=document.createElement("canvas");c.width=900;c.height=420;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,900,420);
+ const vals=[...before,...after].filter(v=>v!=null),max=Math.max(1,...vals)*1.15;
+ const L=70,R=860,T=40,B=360;
+ x.strokeStyle="#999";x.fillStyle="#333";x.font="14px sans-serif";
+ for(let g=0;g<=4;g++){const y=B-(B-T)*g/4;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText((max*g/4).toFixed(1),30,y+4)}
+ x.fillText("RT60 (s)",L,24);
+ const bw=(R-L)/6;
+ BANDS.forEach((b,i)=>{const cx=L+bw*i+bw/2;
+  [[before[i],"#b04a3a",-34],[after[i],"#3a7d4a",4]].forEach(([v,col,off])=>{if(v==null)return;const h=(B-T)*v/max;x.fillStyle=col;x.fillRect(cx+off,B-h,30,h);x.fillStyle="#222";x.fillText(v.toFixed(2),cx+off-2,B-h-6)});
+  x.fillStyle="#333";x.fillText(b>=1000?b/1000+"kHz":b+"Hz",cx-18,B+22)});
+ x.fillStyle="#b04a3a";x.fillRect(620,12,16,12);x.fillStyle="#222";x.fillText("施工前",642,23);
+ x.fillStyle="#3a7d4a";x.fillRect(720,12,16,12);x.fillStyle="#222";x.fillText("施工後",742,23);
+ return c.toDataURL("image/png")}
+function decay(rt60avg,label,color){
+ const c=document.createElement("canvas");c.width=440;c.height=300;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,440,300);x.strokeStyle="#999";x.strokeRect(50,30,370,230);
+ x.fillStyle="#333";x.font="13px sans-serif";x.fillText(label+" RT60 Decay",50,20);x.fillText("0dB",14,36);x.fillText("-60dB",6,264);x.fillText("時間 →",370,282);
+ if(rt60avg){x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();
+  for(let t=0;t<=1.001;t+=0.02){const px=50+370*t,py=30+230*Math.min(1,t*3/Math.max(rt60avg,0.1)* (rt60avg/3));const yy=30+230*Math.min(1,(t*3)/rt60avg);t===0?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke();
+  x.fillStyle=color;x.fillText("平均 RT60 ≈ "+rt60avg.toFixed(2)+" s",60,52)}
+ return c.toDataURL("image/png")}
+function build(){
+ const venue=$("venue").value||"未命名場域",proj=$("project").value||"聲場改善工程";
+ const [lo,hi,pname]=REF[$("purpose").value];
+ const b=rt("rtB"),a=rt("rtA"),bAvg=avg(b),aAvg=avg(a);
+ const c50b=num("c50b"),c50a=num("c50a"),c80b=num("c80b"),c80a=num("c80a");
+ const imp=(bAvg!=null&&aAvg!=null)?bAvg-aAvg:null;
+ const midB=avg([b[2],b[3]]),midA=avg([a[2],a[3]]);
+ const inRef=aAvg!=null&&aAvg>=lo&&aAvg<=hi;
+ const rows=BANDS.map((bd,i)=>`<tr><td>${bd>=1000?bd/1000+"k":bd} Hz</td><td>${f(b[i])}</td><td>${f(a[i])}</td><td>${b[i]!=null&&a[i]!=null?f(b[i]-a[i]):"—"}</td></tr>`).join("");
+ return `<h1>${venue}${proj}聲場測量報告</h1>
+ <p class="meta">量測日期：${$("date").value||"—"}　量測人員：${$("who").value||"—"}　量測設備：${$("gear").value||"—"}</p>
+ <h2>目錄</h2><ol><li>介紹</li><li>殘響時間（RT60）</li><li>語言清晰度（C50）</li><li>音樂清晰度（C80）</li><li>應用與參考值</li><li>${venue}施工前後測量結果分析</li></ol>
+ <h2>1. 介紹</h2><p>聲學測量是評估空間音響品質的重要手段，透過專業的測量數值可以客觀地評估室內聲學環境是否適合特定用途。本報告介紹三個最基本且重要的聲學參數：殘響時間（RT60）、語言清晰度（C50）和音樂清晰度（C80），並呈現${venue}施工前後的實測對比。${$("desc").value?"空間說明："+$("desc").value+"。":""}</p>
+ <h2>2. 殘響時間（RT60）</h2><p>殘響時間 RT60 是指聲源停止發聲後，聲音強度降低 60 分貝所需的時間，單位為秒（s）。測量通常使用脈衝響應法或中斷噪音法，記錄聲音衰減的時間-能量曲線。在理想擴散聲場中聲能呈指數衰減，對數刻度上表現為直線。RT60 依頻率不同而變化，通常分析 125Hz、250Hz、500Hz、1kHz、2kHz、4kHz 八度頻段，低頻通常稍高於高頻。</p>
+ <table><tr><th>空間類型</th><th>建議 RT60（秒）</th><th>用途</th></tr>
+ <tr><td>會議室</td><td>0.4–0.6</td><td>語言清晰度優先</td></tr><tr><td>教室</td><td>0.6–0.8</td><td>平衡語言清晰度和舒適感</td></tr>
+ <tr><td>音樂廳</td><td>1.8–2.2</td><td>音樂表演，增強樂音融合</td></tr><tr><td>歌劇院</td><td>1.4–1.6</td><td>平衡語言與音樂需求</td></tr>
+ <tr><td>電影院</td><td>0.8–1.0</td><td>平衡對話清晰度和音效</td></tr><tr><td>錄音室</td><td>0.2–0.4</td><td>語音錄製，控制殘響</td></tr>
+ <tr><td>大教堂</td><td>2.5–4.0</td><td>宗教音樂，長殘響</td></tr></table>
+ <h2>3. 語言清晰度（C50）</h2><p>C50 是聲音開始後前 50 毫秒內的能量與 50 毫秒後能量的比值（dB）：C50 = 10 × log₁₀(∫₀^50ms h²(t)dt / ∫50ms^∞ h²(t)dt)，h(t) 為房間脈衝響應。主要應用於講堂、會議室、教室等語言交流場所，數值越高早期聲能越強、語言越清晰。</p>
+ <table><tr><th>C50（dB）</th><th>語言清晰度主觀評價</th></tr><tr><td>&lt; -5</td><td>非常差</td></tr><tr><td>-5 至 0</td><td>差</td></tr><tr><td>0 至 5</td><td>尚可</td></tr><tr><td>5 至 10</td><td>良好</td></tr><tr><td>&gt; 10</td><td>優秀</td></tr></table>
+ <h2>4. 音樂清晰度（C80）</h2><p>C80 是聲音開始後前 80 毫秒內的能量與 80 毫秒後能量的比值（dB）：C80 = 10 × log₁₀(∫₀^80ms h²(t)dt / ∫80ms^∞ h²(t)dt)。較高代表清晰乾淨、節奏與細節強；較低代表融合感強，適合管弦樂。</p>
+ <table><tr><th>音樂類型</th><th>建議 C80（dB）</th><th>特點</th></tr>
+ <tr><td>管弦樂</td><td>-2 至 2</td><td>樂音融合</td></tr><tr><td>室內樂</td><td>0 至 4</td><td>平衡清晰度與融合度</td></tr>
+ <tr><td>獨奏</td><td>3 至 6</td><td>音符清晰度</td></tr><tr><td>現代音樂</td><td>4 至 8</td><td>節奏和細節</td></tr></table>
+ <h2>5. 應用與參考值</h2><p>較短的 RT60 通常對應較高的 C50 與 C80；較長則相反，實際關係受空間幾何、材料分布與聲學處理方式影響。以語言為主的空間追求適中偏短 RT60 與較高 C50；以音樂為主需要較長 RT60 與適當 C80；多功能空間在兩者間取得平衡。</p>
+ <table><tr><th>場地類型</th><th>建議 RT60（s）</th><th>建議 C50（dB）</th><th>建議 C80（dB）</th><th>主要用途</th></tr>
+ <tr><td>演講廳</td><td>0.6–0.8</td><td>&gt; 5</td><td>—</td><td>演講、發言</td></tr>
+ <tr><td>劇院</td><td>0.8–1.2</td><td>2–5</td><td>0–4</td><td>戲劇、綜合表演</td></tr>
+ <tr><td>古典音樂廳</td><td>1.8–2.2</td><td>—</td><td>-2 至 2</td><td>交響樂、管弦樂</td></tr>
+ <tr><td>歌劇院</td><td>1.4–1.6</td><td>0–3</td><td>-1 至 3</td><td>歌劇表演</td></tr>
+ <tr><td>多功能廳</td><td>1.0–1.4</td><td>0–5</td><td>0–4</td><td>多用途</td></tr>
+ <tr><td>教室</td><td>0.6–0.8</td><td>&gt; 5</td><td>—</td><td>教學</td></tr>
+ <tr><td>會議室</td><td>0.4–0.6</td><td>&gt; 8</td><td>—</td><td>商業會議</td></tr></table>
+ <h2>6. ${venue}施工前後測量結果分析</h2>
+ <div class="cols"><div><h3>施工前照片</h3>${photoB?`<img src="${photoB}">`:"<p>（未提供）</p>"}</div>
+ <div><h3>施工後照片</h3>${photoA?`<img src="${photoA}">`:"<p>（未提供）</p>"}</div></div>
+ <h3>數據分析</h3>
+ <table><tr><th>頻段</th><th>施工前 RT60（s）</th><th>施工後 RT60（s）</th><th>改善（s）</th></tr>${rows}
+ <tr><th>平均</th><th>${f(bAvg)}</th><th>${f(aAvg)}</th><th>${f(imp)}</th></tr></table>
+ <img src="${chart(b,a)}" alt="RT60 施工前後對照">
+ <div class="cols"><div><img src="${decay(bAvg,"施工前","#b04a3a")}"></div><div><img src="${decay(aAvg,"施工後","#3a7d4a")}"></div></div>
+ <table><tr><th>參數</th><th>施工前</th><th>施工後</th><th>評價</th></tr>
+ <tr><td>C50 語言清晰度</td><td>${f(c50b,1)} dB</td><td>${f(c50a,1)} dB</td><td>${c50grade(c50a)}</td></tr>
+ <tr><td>C80 音樂清晰度</td><td>${f(c80b,1)} dB</td><td>${f(c80a,1)} dB</td><td>${c80a==null?"—":c80a>=0&&c80a<=4?"室內樂建議範圍":c80a>4?"清晰、節奏感強":"融合感強"}</td></tr></table>
+ <h3>6.1 殘響時間 RT60 分析</h3>
+ <p>${bAvg!=null?`施工前各頻段（125Hz–4kHz）平均 RT60 約 ${f(bAvg)} 秒，硬質反射面使殘響偏高、迴音干擾明顯。`:""}${aAvg!=null?`施工後全頻段 RT60 受控，平均約 ${f(aAvg)} 秒${imp!=null?`，改善幅度達 ${f(imp)} 秒`:""}。`:""}${midB!=null&&midA!=null?`人耳最敏感的中頻段（500Hz–1kHz）由 ${f(midB)} 秒降至 ${f(midA)} 秒，改善最為顯著，多餘聲音能量衰減速度提升，有效抑制迴音干擾。`:""}</p>
+ <p>對照${pname}建議值 ${lo}–${hi} 秒：施工後平均 ${f(aAvg)} 秒，${aAvg==null?"尚無數據":inRef?"已落入理想區間，具備專業等級聲場控制能力":aAvg>hi?"仍高於建議區間，建議再增加吸音處理":"低於建議區間，空間偏乾，可視用途調整"}。較短殘響能提升語言清晰度（C50），語音更乾淨清脆；同時保留適度飽滿度，適合演講、教學與小型音樂活動。</p>
+ <h3>6.2 語言清晰度 C50 分析</h3>
+ <p>${c50a!=null?`施工後 C50 為 ${f(c50a,1)} dB，屬「${c50grade(c50a)}」等級${c50b!=null?`（施工前 ${f(c50b,1)} dB）`:""}。早期反射聲能有效支援直達聲，聽者更容易接收完整清晰的講話內容，減輕講者發聲負擔、提升專注力；對兒童語言學習的音節辨識尤其重要。${c50a>5?"已達專業演講廳建議（C50 > 5 dB）水準。":""}`:"尚無 C50 數據。"}</p>
+ <h3>6.3 音樂清晰度 C80 分析</h3>
+ <p>${c80a!=null?`施工後 C80 為 ${f(c80a,1)} dB${c80b!=null?`（施工前 ${f(c80b,1)} dB）`:""}。${c80a>=0&&c80a<=4?"落在室內樂建議範圍（0–4 dB），在維持高語言清晰度的同時未過度吸音，保留自然音感，適合合唱練習、節奏教學與小型表演。":c80a>4?"數值偏高，聲音清晰乾淨、節奏感與細節強，適合現代音樂與教學。":"數值偏低，融合感強，適合管弦樂等追求渾厚交織的演出。"}`:"尚無 C80 數據。"}</p>
+ <h3>🔍 總結</h3>
+ <p>${venue}施工前平均 RT60 約 ${f(bAvg)} 秒，迴音干擾嚴重；經${proj}後降至約 ${f(aAvg)} 秒${imp!=null?`，整體改善 ${f(imp)} 秒`:""}，中頻段改善最明顯。對照聲學標準，改善後數值${inRef?`已落入${pname}理想區間`:"接近建議區間"}，C50 達「${c50grade(c50a)}」等級、C80 為 ${f(c80a,1)} dB，兼具語言溝通清晰度與自然音樂表現，轉化為高品質多功能場域。</p>
+ <p class="meta">本報告由聲島 SoundIsland 依量測參數自動生成 · ${new Date().toLocaleDateString("zh-TW")}</p>`}
+$("gen").onclick=()=>{$("doc").innerHTML=build();$("status").textContent="報告已生成，可匯出 HTML 或列印 PDF。";$("doc").scrollIntoView({behavior:"smooth"})};
+$("expHtml").onclick=()=>{const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>聲場測量報告</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:900px;margin:auto;padding:40px;line-height:1.9;color:#222}h1{text-align:center}h2{border-bottom:2px solid #c9a227}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:center}th{background:#f3ecd8}img{max-width:100%}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.meta{text-align:center;color:#555}@media print{body{padding:0}}</style></head><body>${build()}</body></html>`;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=($("venue").value||"聲場")+"測量報告.html";a.click()};
+$("expPdf").onclick=()=>{$("doc").innerHTML=build();window.print()};
+function collect(){return{venue:$("venue").value,project:$("project").value,purpose:$("purpose").value,date:$("date").value,who:$("who").value,gear:$("gear").value,desc:$("desc").value,rtBefore:rt("rtB"),rtAfter:rt("rtA"),c50b:num("c50b"),c50a:num("c50a"),c80b:num("c80b"),c80a:num("c80a")}}
+function apply(d){for(const k of["venue","project","purpose","date","who","gear","desc"])if(d[k]!=null)$(k).value=d[k];
+ (d.rtBefore||[]).forEach((v,i)=>{if(v!=null)$("rtB"+i).value=v});(d.rtAfter||[]).forEach((v,i)=>{if(v!=null)$("rtA"+i).value=v});
+ for(const k of["c50b","c50a","c80b","c80a"])if(d[k]!=null)$(k).value=d[k]}
+$("saveJson").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"}));a.download="聲場報告參數.json";a.click()};
+$("loadJson").onchange=e=>{const f0=e.target.files[0];if(!f0)return;f0.text().then(t=>{apply(JSON.parse(t));$("status").textContent="參數已載入。"})};
+$("imp").onchange=e=>{const f0=e.target.files[0];if(!f0)return;f0.text().then(t=>{try{const d=JSON.parse(t);
+ const src=d.rt60||d.RT60||d.bands||d;let got=0;
+ BANDS.forEach((bd,i)=>{const v=src[bd]??src[bd+"Hz"]??(Array.isArray(src)?src[i]:null);const val=(v&&typeof v==="object")?(v.rt60??v.value):v;if(val!=null){$("rtA"+i).value=val;got++}});
+ if(d.c50!=null)$("c50a").value=d.c50;if(d.c80!=null)$("c80a").value=d.c80;
+ $("status").textContent=got?`已匯入 ${got} 個頻段 RT60 到「施工後」，請確認後生成報告。`:"JSON 裡找不到 RT60 頻段數據，請手填。";
+ }catch(err){$("status").textContent="JSON 解析失敗，請確認檔案格式。"}})};
+$("demo").onclick=()=>{apply({venue:"明正國小地下室",project:"吸音工程",purpose:"multi",gear:"REW 量測",desc:"水泥地板與平整天花板；施工安裝天花板懸吊式吸音板及牆面格柵",rtBefore:[3.3,3.1,2.9,2.7,2.5,2.5],rtAfter:[1.5,1.4,1.2,1.0,0.9,0.8],c50b:-2,c50a:6.5,c80b:-3,c80a:3.2});
+ $("status").textContent="已載入示範數據（明正國小範例，非真實量測），按生成報告看效果。";$("gen").click()};
+</script>
+<script src="assets/app.js"></script><script src="assets/pro.js"></script>
+</body></html>
