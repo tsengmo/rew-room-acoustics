@@ -87,28 +87,69 @@ const f=(v,d=2)=>v==null?"—":v.toFixed(d);
 const c50grade=v=>v==null?"—":v<-5?"非常差":v<0?"差":v<5?"尚可":v<10?"良好":"優秀";
 function photo(input,img,set){$(input).onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{set(r.result);$(img).src=r.result;$(img).style.display="block"};r.readAsDataURL(file)}}
 photo("phB","imgB",v=>photoB=v);photo("phA","imgA",v=>photoA=v);
-function chart(before,after){
- const c=document.createElement("canvas");c.width=900;c.height=420;const x=c.getContext("2d");
- x.fillStyle="#fff";x.fillRect(0,0,900,420);
- const vals=[...before,...after].filter(v=>v!=null),max=Math.max(1,...vals)*1.15;
- const L=70,R=860,T=40,B=360;
- x.strokeStyle="#999";x.fillStyle="#333";x.font="14px sans-serif";
- for(let g=0;g<=4;g++){const y=B-(B-T)*g/4;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText((max*g/4).toFixed(1),30,y+4)}
- x.fillText("RT60 (s)",L,24);
+function axes(x,L,R,T,B,max,unit){x.strokeStyle="#ccc";x.fillStyle="#333";x.font="13px sans-serif";x.lineWidth=1;
+ for(let g=0;g<=5;g++){const y=B-(B-T)*g/5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText((max*g/5).toFixed(1),L-38,y+4)}
+ x.fillText(unit,L,T-14)}
+function chart(before,after,lo,hi){
+ const c=document.createElement("canvas");c.width=940;c.height=440;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,940,440);
+ const vals=[...before,...after].filter(v=>v!=null),max=Math.max(hi,...vals)*1.18;
+ const L=80,R=900,T=52,B=372,Y=v=>B-(B-T)*v/max;
+ if(lo!=null){x.fillStyle="rgba(58,125,74,.13)";x.fillRect(L,Y(hi),R-L,Y(lo)-Y(hi));
+  x.fillStyle="#3a7d4a";x.font="13px sans-serif";x.fillText("建議區間 "+lo+"–"+hi+" s",R-170,Y(hi)-6)}
+ axes(x,L,R,T,B,max,"RT60 (s) — 倍頻程殘響時間");
  const bw=(R-L)/6;
  BANDS.forEach((b,i)=>{const cx=L+bw*i+bw/2;
-  [[before[i],"#b04a3a",-34],[after[i],"#3a7d4a",4]].forEach(([v,col,off])=>{if(v==null)return;const h=(B-T)*v/max;x.fillStyle=col;x.fillRect(cx+off,B-h,30,h);x.fillStyle="#222";x.fillText(v.toFixed(2),cx+off-2,B-h-6)});
-  x.fillStyle="#333";x.fillText(b>=1000?b/1000+"kHz":b+"Hz",cx-18,B+22)});
- x.fillStyle="#b04a3a";x.fillRect(620,12,16,12);x.fillStyle="#222";x.fillText("施工前",642,23);
- x.fillStyle="#3a7d4a";x.fillRect(720,12,16,12);x.fillStyle="#222";x.fillText("施工後",742,23);
+  [[before[i],"#b04a3a",-38],[after[i],"#3a7d4a",4]].forEach(([v,col,off])=>{if(v==null)return;
+   x.fillStyle=col;x.fillRect(cx+off,Y(v),34,B-Y(v));x.fillStyle="#222";x.font="bold 13px sans-serif";x.fillText(v.toFixed(2),cx+off-1,Y(v)-6)});
+  x.fillStyle="#333";x.font="14px sans-serif";x.fillText(b>=1000?b/1000+" kHz":b+" Hz",cx-24,B+24)});
+ x.fillStyle="#b04a3a";x.fillRect(640,14,16,12);x.fillStyle="#222";x.fillText("施工前",662,25);
+ x.fillStyle="#3a7d4a";x.fillRect(740,14,16,12);x.fillStyle="#222";x.fillText("施工後",762,25);
  return c.toDataURL("image/png")}
-function decay(rt60avg,label,color){
- const c=document.createElement("canvas");c.width=440;c.height=300;const x=c.getContext("2d");
- x.fillStyle="#fff";x.fillRect(0,0,440,300);x.strokeStyle="#999";x.strokeRect(50,30,370,230);
- x.fillStyle="#333";x.font="13px sans-serif";x.fillText(label+" RT60 Decay",50,20);x.fillText("0dB",14,36);x.fillText("-60dB",6,264);x.fillText("時間 →",370,282);
- if(rt60avg){x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();
-  for(let t=0;t<=1.001;t+=0.02){const px=50+370*t,py=30+230*Math.min(1,t*3/Math.max(rt60avg,0.1)* (rt60avg/3));const yy=30+230*Math.min(1,(t*3)/rt60avg);t===0?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke();
-  x.fillStyle=color;x.fillText("平均 RT60 ≈ "+rt60avg.toFixed(2)+" s",60,52)}
+function decay(before,after){
+ const c=document.createElement("canvas");c.width=940;c.height=420;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,940,420);
+ const L=80,R=900,T=52,B=352,tmax=3.5;
+ x.strokeStyle="#ccc";x.fillStyle="#333";x.font="13px sans-serif";
+ for(let db=0;db>=-60;db-=10){const y=T+(B-T)*(-db)/60;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText(db+" dB",L-52,y+4)}
+ for(let t=0;t<=tmax;t+=0.5){const px=L+(R-L)*t/tmax;x.fillText(t.toFixed(1)+"s",px-12,B+22)}
+ x.fillText("RT60 衰減曲線 Decay（平均值，-60dB 斜率外推）",L,T-16);
+ [[avg(before),"#b04a3a","施工前"],[avg(after),"#3a7d4a","施工後"]].forEach(([rt,col,label],k)=>{
+  if(!rt)return;x.strokeStyle=col;x.lineWidth=3;x.beginPath();
+  for(let t=0;t<=Math.min(rt,tmax);t+=0.02){const px=L+(R-L)*t/tmax,py=T+(B-T)*Math.min(1,t/rt);t===0?x.moveTo(px,py):x.lineTo(px,py)}
+  x.stroke();x.setLineDash([5,5]);x.lineWidth=1;x.beginPath();
+  const ex=L+(R-L)*Math.min(rt,tmax)/tmax;x.moveTo(ex,T);x.lineTo(ex,B);x.stroke();x.setLineDash([]);
+  x.fillStyle=col;x.font="bold 14px sans-serif";x.fillText(label+" RT60="+rt.toFixed(2)+"s",Math.min(ex+8,R-190),T+24+k*22)});
+ return c.toDataURL("image/png")}
+function clarity(c50b,c50a,c80b,c80a){
+ const c=document.createElement("canvas");c.width=940;c.height=420;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,940,420);
+ const L=80,R=900,T=52,B=352,min=-10,max=15,Y=v=>B-(B-T)*(v-min)/(max-min);
+ const zones=[[-10,-5,"rgba(176,74,58,.12)","非常差"],[-5,0,"rgba(212,150,55,.14)","差"],[0,5,"rgba(212,175,55,.14)","尚可"],[5,10,"rgba(58,125,74,.13)","良好"],[10,15,"rgba(58,125,74,.22)","優秀"]];
+ zones.forEach(([a,b,col,label])=>{x.fillStyle=col;x.fillRect(L,Y(b),R-L,Y(a)-Y(b));x.fillStyle="#555";x.font="12px sans-serif";x.fillText(label,R-52,(Y(a)+Y(b))/2+4)});
+ x.strokeStyle="#999";x.fillStyle="#333";x.font="13px sans-serif";
+ for(let v=min;v<=max;v+=5){x.beginPath();x.moveTo(L,Y(v));x.lineTo(R,Y(v));x.stroke();x.fillText(v+" dB",L-52,Y(v)+4)}
+ x.fillText("清晰度 C50 / C80（dB，背景為 C50 主觀等級區間）",L,T-16);
+ const groups=[["C50 語言清晰度",c50b,c50a,300],["C80 音樂清晰度",c80b,c80a,640]];
+ groups.forEach(([label,vb,va,cx])=>{
+  [[vb,"#b04a3a",-64,"前"],[va,"#3a7d4a",14,"後"]].forEach(([v,col,off,tag])=>{if(v==null)return;
+   const y0=Y(0),y1=Y(v);x.fillStyle=col;x.fillRect(cx+off,Math.min(y0,y1),50,Math.abs(y1-y0)||2);
+   x.fillStyle="#222";x.font="bold 14px sans-serif";x.fillText(v.toFixed(1),cx+off+6,y1+(v>=0?-8:18));
+   x.font="13px sans-serif";x.fillText(tag,cx+off+18,B+22)});
+  x.fillStyle="#222";x.font="bold 15px sans-serif";x.fillText(label,cx-70,B+48)});
+ return c.toDataURL("image/png")}
+function improve(before,after){
+ const c=document.createElement("canvas");c.width=940;c.height=380;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,940,380);
+ const diffs=BANDS.map((_,i)=>before[i]!=null&&after[i]!=null?before[i]-after[i]:null);
+ const max=Math.max(0.5,...diffs.filter(v=>v!=null))*1.2,L=80,R=900,T=52,B=312,Y=v=>B-(B-T)*v/max;
+ axes(x,L,R,T,B,max,"改善量 (s) — 施工前後 RT60 差值");
+ const bw=(R-L)/6;
+ BANDS.forEach((b,i)=>{const cx=L+bw*i+bw/2,v=diffs[i];
+  if(v!=null){x.fillStyle=v>=0?"#c9a227":"#b04a3a";x.fillRect(cx-26,Y(Math.max(v,0)),52,B-Y(Math.max(v,0)));
+   x.fillStyle="#222";x.font="bold 14px sans-serif";x.fillText((v>=0?"-":"+")+Math.abs(v).toFixed(2)+"s",cx-28,Y(Math.max(v,0))-8);
+   if(before[i]){x.font="12px sans-serif";x.fillStyle="#555";x.fillText("↓"+Math.round(v/before[i]*100)+"%",cx-16,B+42)}}
+  x.fillStyle="#333";x.font="14px sans-serif";x.fillText(b>=1000?b/1000+" kHz":b+" Hz",cx-24,B+22)});
  return c.toDataURL("image/png")}
 function build(){
  const venue=$("venue").value||"未命名場域",proj=$("project").value||"聲場改善工程";
@@ -150,8 +191,10 @@ function build(){
  <h3>數據分析</h3>
  <table><tr><th>頻段</th><th>施工前 RT60（s）</th><th>施工後 RT60（s）</th><th>改善（s）</th></tr>${rows}
  <tr><th>平均</th><th>${f(bAvg)}</th><th>${f(aAvg)}</th><th>${f(imp)}</th></tr></table>
- <img src="${chart(b,a)}" alt="RT60 施工前後對照">
- <div class="cols"><div><img src="${decay(bAvg,"施工前","#b04a3a")}"></div><div><img src="${decay(aAvg,"施工後","#3a7d4a")}"></div></div>
+ <img src="${chart(b,a,lo,hi)}" alt="倍頻程 RT60 柱狀圖">
+ <img src="${decay(b,a)}" alt="RT60 衰減曲線">
+ <img src="${improve(b,a)}" alt="施工前後改善量">
+ <img src="${clarity(c50b,c50a,c80b,c80a)}" alt="C50 C80 清晰度圖">
  <table><tr><th>參數</th><th>施工前</th><th>施工後</th><th>評價</th></tr>
  <tr><td>C50 語言清晰度</td><td>${f(c50b,1)} dB</td><td>${f(c50a,1)} dB</td><td>${c50grade(c50a)}</td></tr>
  <tr><td>C80 音樂清晰度</td><td>${f(c80b,1)} dB</td><td>${f(c80a,1)} dB</td><td>${c80a==null?"—":c80a>=0&&c80a<=4?"室內樂建議範圍":c80a>4?"清晰、節奏感強":"融合感強"}</td></tr></table>
