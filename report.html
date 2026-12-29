@@ -93,21 +93,38 @@ function axes(x,L,R,T,B,max,unit){x.strokeStyle="#ccc";x.fillStyle="#333";x.font
  for(let g=0;g<=5;g++){const y=B-(B-T)*g/5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText((max*g/5).toFixed(1),L-38,y+4)}
  x.fillText(unit,L,T-14)}
 function chart(before,after,lo,hi){
+ // RT60 各頻段施工前後 XY 散布圖（X=頻率 log，Y=RT60）
  const c=document.createElement("canvas");c.width=940;c.height=440;const x=c.getContext("2d");
  x.fillStyle="#fff";x.fillRect(0,0,940,440);
- const vals=[...before,...after].filter(v=>v!=null),max=Math.max(hi,...vals)*1.18;
+ const vals=[...before,...after].filter(v=>v!=null),max=Math.max(hi||0,...vals,0.5)*1.18;
  const L=80,R=900,T=52,B=372,Y=v=>B-(B-T)*v/max;
- if(lo!=null){x.fillStyle="rgba(58,125,74,.13)";x.fillRect(L,Y(hi),R-L,Y(lo)-Y(hi));
+ const X=hz=>L+(R-L)*(Math.log2(hz)-Math.log2(BANDS[0]))/(Math.log2(BANDS[BANDS.length-1])-Math.log2(BANDS[0]));
+ if(lo!=null&&hi!=null){x.fillStyle="rgba(58,125,74,.13)";x.fillRect(L,Y(hi),R-L,Y(lo)-Y(hi));
   x.fillStyle="#3a7d4a";x.font="13px sans-serif";x.fillText("建議區間 "+lo+"–"+hi+" s",R-170,Y(hi)-6)}
- axes(x,L,R,T,B,max,"RT60 (s) — 倍頻程殘響時間");
- const bw=(R-L)/6;
- BANDS.forEach((b,i)=>{const cx=L+bw*i+bw/2;
-  [[before[i],"#b04a3a",-38],[after[i],"#3a7d4a",4]].forEach(([v,col,off])=>{if(v==null)return;
-   x.fillStyle=col;x.fillRect(cx+off,Y(v),34,B-Y(v));x.fillStyle="#222";x.font="bold 13px sans-serif";x.fillText(v.toFixed(2),cx+off-1,Y(v)-6)});
-  x.fillStyle="#333";x.font="14px sans-serif";x.fillText(b>=1000?b/1000+" kHz":b+" Hz",cx-24,B+24)});
- x.fillStyle="#b04a3a";x.fillRect(640,14,16,12);x.fillStyle="#222";x.fillText("施工前",662,25);
- x.fillStyle="#3a7d4a";x.fillRect(740,14,16,12);x.fillStyle="#222";x.fillText("施工後",762,25);
+ axes(x,L,R,T,B,max,"RT60 (s) — 各頻段施工前後 XY 散布圖");
+ // X 軸：log 頻率格線與標籤
+ x.strokeStyle="#e3e3e3";x.lineWidth=1;x.font="14px sans-serif";
+ BANDS.forEach(b=>{const px=X(b);x.beginPath();x.moveTo(px,T);x.lineTo(px,B);x.stroke();
+  x.fillStyle="#333";const label=b>=1000?b/1000+" kHz":b+" Hz";x.fillText(label,px-x.measureText(label).width/2,B+24)});
+ x.fillStyle="#333";x.font="13px sans-serif";x.fillText("頻率 (Hz，log 刻度)",R-150,B+48);
+ // 兩組散布點 + 連線（缺值斷線，不跨缺值連）
+ [[before,"#b04a3a","施工前",-14],[after,"#3a7d4a","施工後",20]].forEach(([data,col,label,dy])=>{
+  x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();let started=false;
+  data.forEach((v,i)=>{if(v==null){started=false;return}const px=X(BANDS[i]),py=Y(v);
+   started?x.lineTo(px,py):x.moveTo(px,py);started=true});
+  x.stroke();
+  data.forEach((v,i)=>{if(v==null)return;const px=X(BANDS[i]),py=Y(v);
+   x.fillStyle=col;x.beginPath();x.arc(px,py,6,0,Math.PI*2);x.fill();
+   x.strokeStyle="#fff";x.lineWidth=2;x.stroke();
+   x.fillStyle="#222";x.font="bold 13px sans-serif";
+   const t=v.toFixed(2);x.fillText(t,px-x.measureText(t).width/2,py+dy)})});
+ // 圖例：線 + 散布點
+ [[640,"#b04a3a","施工前"],[740,"#3a7d4a","施工後"]].forEach(([lx,col,label])=>{
+  x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();x.moveTo(lx,20);x.lineTo(lx+28,20);x.stroke();
+  x.fillStyle=col;x.beginPath();x.arc(lx+14,20,5,0,Math.PI*2);x.fill();
+  x.fillStyle="#222";x.font="13px sans-serif";x.fillText(label,lx+34,25)});
  return c.toDataURL("image/png")}
+
 function decay(before,after){
  const c=document.createElement("canvas");c.width=940;c.height=420;const x=c.getContext("2d");
  x.fillStyle="#fff";x.fillRect(0,0,940,420);
@@ -243,7 +260,7 @@ function build(){
  <h3>數據分析</h3>
  <table><tr><th>頻段</th><th>施工前 RT60（s）</th><th>施工後 RT60（s）</th><th>改善（s）</th></tr>${rows}
  <tr><th>平均</th><th>${f(bAvg)}</th><th>${f(aAvg)}</th><th>${f(imp)}</th></tr></table>
- <img src="${chart(b,a,lo,hi)}" alt="倍頻程 RT60 柱狀圖"><p class="meta">${venue}殘響時間（各倍頻程施工前後對照）</p>
+ <img src="${chart(b,a,lo,hi)}" alt="RT60 各頻段施工前後 XY 散布圖"><p class="meta">${venue}殘響時間（各頻段施工前後 XY 散布圖，X=頻率、Y=RT60）</p>
  <img src="${decay(b,a)}" alt="RT60 衰減曲線">
  ${wfB?`<img src="${waterfall(wfB,"施工前 RT60 Decay 瀑布圖")}" alt="施工前 RT60 Decay 瀑布圖">`:""}
  ${wfA?`<img src="${waterfall(wfA,"施工後 RT60 Decay 瀑布圖")}" alt="施工後 RT60 Decay 瀑布圖">`:""}
